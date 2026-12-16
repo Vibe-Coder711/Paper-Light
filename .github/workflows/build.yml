@@ -98,7 +98,7 @@ jobs:
         run: npx tauri android init --ci
 
       - name: Add storage permission and PDFium for Android
-        run: ./android/patch-android.sh
+        run: bash android/patch-android.sh
 
       - name: Build the APK (Android 10+, 64-bit)
         run: npx tauri android build --apk --target aarch64 --ci
