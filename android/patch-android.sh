@@ -12,9 +12,20 @@ perms=''.join(f'    <uses-permission android:name="android.permission.{n}" />\n'
 if "MANAGE_EXTERNAL_STORAGE" not in s:
     s=s.replace("<application", perms+"    <application",1)
 if "requestLegacyExternalStorage" not in s:
-    s=s.replace("<application",'<application android:requestLegacyExternalStorage="true" android:extractNativeLibs="true"',1)
+    s=s.replace("<application",'<application android:requestLegacyExternalStorage="true"',1)
 open(p,"w").write(s)
 PY
+
+cat >> $GEN/build.gradle.kts <<'KTS'
+
+android {
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+KTS
 
 ACT=$(find $GEN/src/main/java -name MainActivity.kt | head -1)
 PKG=$(grep -m1 '^package ' "$ACT" | awk '{print $2}')
