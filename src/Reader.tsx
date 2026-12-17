@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, errText, fmtSize, hexToRgb, pageUrl, type AnnotInfo, type AnnotSpec, type Bookmark, type DocInfo, type Hist, type PageData, type Prefs, type SearchHit } from "./api";
+import { api, errText, fmtSize, hexToRgb, pageUrl, SHORTCUTS, shortcutOf, type AnnotInfo, type AnnotSpec, type Bookmark, type DocInfo, type Hist, type PageData, type Prefs, type SearchHit } from "./api";
 import type { Ctx, Mode, OpenDoc, Rect4, Tool } from "./ctx";
 import { BookView, ContinuousView, GridView, SingleView, spreadCount, spreadOf, spreadPages, type JumpReq } from "./Views";
 import { imgWidth } from "./PageView";
 import { Icon, useMorph } from "./ui";
+import { LiquidTabs, eventCombo } from "./kit";
 
 type Panel = null | "annots" | "search" | "bookmarks" | "info";
 type ZoomMode = "fitWidth" | "fitPage" | "actual" | "custom";
@@ -277,15 +278,30 @@ export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, 
     const t = e.target as HTMLElement;
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
     const ctrl = e.ctrlKey || e.metaKey;
-    if (ctrl && e.key.toLowerCase() === "f") { e.preventDefault(); setPanel("search"); setTimeout(() => document.getElementById("find-input")?.focus(), 30); return; }
-    if (ctrl && e.key.toLowerCase() === "p") { e.preventDefault(); print(); return; }
-    if (ctrl && e.key.toLowerCase() === "s") { e.preventDefault(); api.saveNow(doc.docId); return; }
+    // user-changeable shortcuts (Settings > Keyboard shortcuts)
+    const combo = eventCombo(e);
+    if (combo) {
+      const hit = SHORTCUTS.find((x) => shortcutOf(prefs, x.id) === combo);
+      if (hit && (combo.includes("Ctrl+") || (!typing && !e.altKey))) {
+        e.preventDefault();
+        switch (hit.id) {
+          case "find": setPanel("search"); setTimeout(() => document.getElementById("find-input")?.focus(), 30); break;
+          case "print": print(); break;
+          case "save": api.saveNow(doc.docId); break;
+          case "bookmark": toggleBm(); break;
+          case "zoomIn": zoomBy(1.15); break;
+          case "zoomOut": zoomBy(1 / 1.15); break;
+          case "fitPage": if (mode === "book") setBookZoom(1); else setZoomMode("fitPage"); break;
+          case "nextPage": step(mode === "book" && rtl ? -1 : 1); break;
+          case "prevPage": step(mode === "book" && rtl ? 1 : -1); break;
+          case "tools": setOpen((v) => !v); break;
+          case "stars": setStarOpen((v) => !v); break;
+        }
+        return;
+      }
+    }
     if (ctrl && !e.shiftKey && e.key.toLowerCase() === "z") { e.preventDefault(); stepHistory("undo"); return; }
     if (ctrl && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) { e.preventDefault(); stepHistory("redo"); return; }
-    if (ctrl && e.key.toLowerCase() === "d") { e.preventDefault(); toggleBm(); return; }
-    if (ctrl && (e.key === "+" || e.key === "=")) { e.preventDefault(); zoomBy(1.15); return; }
-    if (ctrl && (e.key === "-" || e.key === "_")) { e.preventDefault(); zoomBy(1 / 1.15); return; }
-    if (ctrl && e.key === "0") { e.preventDefault(); if (mode === "book") setBookZoom(1); else setZoomMode("fitPage"); return; }
     if (e.key === "Escape") {
       if (starOpen) setStarOpen(false);
       else if (open) setOpen(false);
@@ -294,10 +310,7 @@ export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, 
       return;
     }
     if (typing || ctrl || e.altKey) return;
-    const fwd = mode === "book" && rtl ? -1 : 1;
-    if (e.key === "ArrowRight") { e.preventDefault(); step(fwd); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-fwd); }
-    else if ((e.key === "PageDown" || e.key === " ") && (mode === "single" || mode === "book")) { e.preventDefault(); step(1); }
+    if ((e.key === "PageDown" || e.key === " ") && (mode === "single" || mode === "book")) { e.preventDefault(); step(1); }
     else if (e.key === "PageUp" && (mode === "single" || mode === "book")) { e.preventDefault(); step(-1); }
     else if (e.key === "Home") { e.preventDefault(); goto(0); }
     else if (e.key === "End") { e.preventDefault(); goto(n - 1); }
@@ -403,11 +416,16 @@ export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, 
               <button className="icon-btn" title="Undo (Ctrl Z)" disabled={hist.undo === 0 || locked} onClick={() => stepHistory("undo")}><Icon n="undo" /></button>
               <button className="icon-btn" title="Redo (Ctrl Y)" disabled={hist.redo === 0 || locked} onClick={() => stepHistory("redo")}><Icon n="redo" /></button>
               <span className="sep" />
-              <button className={"icon-btn" + (tool === "select" ? " on" : "")} title="Select text (highlight, underline, star…)" onClick={() => setTool("select")}><Icon n="cursor" /></button>
-              <button className={"icon-btn" + (tool === "pen" ? " on" : "")} title="Pen" disabled={locked} onClick={() => setTool(tool === "pen" ? "select" : "pen")}><Icon n="pen" /></button>
-              <button className={"icon-btn" + (tool === "rect" ? " on" : "")} title="Rectangle" disabled={locked} onClick={() => setTool(tool === "rect" ? "select" : "rect")}><Icon n="rect" /></button>
-              <button className={"icon-btn" + (tool === "circle" ? " on" : "")} title="Circle" disabled={locked} onClick={() => setTool(tool === "circle" ? "select" : "circle")}><Icon n="circle" /></button>
-              <button className={"icon-btn" + (tool === "note" ? " on" : "")} title="Sticky note" disabled={locked} onClick={() => setTool(tool === "note" ? "select" : "note")}><Icon n="note" /></button>
+              <LiquidTabs
+                value={tool}
+                onChange={(v) => setTool(v === tool && v !== "select" ? "select" : v)}
+                tabs={[
+                  { id: "select", icon: "cursor", title: "Select text (highlight, underline, star…)" },
+                  { id: "pen", icon: "pen", title: "Pen", disabled: locked },
+                  { id: "rect", icon: "rect", title: "Rectangle", disabled: locked },
+                  { id: "circle", icon: "circle", title: "Circle", disabled: locked },
+                  { id: "note", icon: "note", title: "Sticky note", disabled: locked },
+                ]} />
               <span className="sep" />
               {prefs.colors.map((c) => (
                 <button key={c} className={"sw" + (c === color ? " on" : "")} style={{ background: c }} onClick={() => setColor(c)} aria-label={"Color " + c} />

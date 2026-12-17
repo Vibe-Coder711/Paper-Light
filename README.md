@@ -26,3 +26,7 @@ See `DEVELOPMENT.md` for the architecture, what is finished, what was tested, an
 - Needs Android 10 or newer, 64-bit phone. On first start the app asks for file access (it reads PDFs straight from phone storage). Allow it, then press **Scan now** in Settings if the library is empty.
 - Every build is signed with the key in `signing/paperlight.jks`, so new versions install over old ones.
 - Not available on Android yet: Open-with from other apps, picking a single file from the system picker.
+
+## Credits
+Icons: Hairline Icons (MIT) from https://github.com/Hairline-UI/hairline-icons. License copy: src/HAIRLINE-ICONS-LICENSE.txt
+The liquid tabs, dropdown menu, shortcut recorder and icon morph in src/kit.tsx are our own implementations inspired by Hairline UI.

@@ -9,8 +9,7 @@ import Library, { type Section } from "./Library";
 import Reader from "./Reader";
 import Settings from "./Settings";
 import { Icon, Modal, Toasts, type ToastMsg } from "./ui";
-
-const NAVC: Record<string, string> = { library: "#0A84FF", recent: "#FF9F0A", favorites: "#FF375F", reading: "#30D158", bookmarks: "#FF9500", annotated: "#BF5AF2", folder: "#64D2FF", settings: "#8E8E93" };
+import { IconMorph, LiquidTabs, useNarrow } from "./kit";
 
 type View = "library" | "reader" | "settings";
 let keySeq = 1;
@@ -276,13 +275,14 @@ export default function App() {
 
   const topFolders = useMemo(() => folders.slice().sort((a, b) => b.count - a.count).slice(0, 12), [folders]);
   const collapsed = prefs.sidebarCollapsed;
+  const narrow = useNarrow();
 
   if (!boot) return <div className="app" />;
 
   return (
     <div className="app">
       <div className="topbar" data-tauri-drag-region>
-        <button className="icon-btn" title="Toggle sidebar" onClick={() => { if (window.innerWidth <= 600) setNarrowSidebar((x) => !x); else setPrefs({ ...prefs, sidebarCollapsed: !collapsed }); }}><Icon n="sidebar" /></button>
+        <button className="icon-btn" title="Toggle sidebar" onClick={() => { if (window.innerWidth <= 600) setNarrowSidebar((x) => !x); else setPrefs({ ...prefs, sidebarCollapsed: !collapsed }); }}><IconMorph a="sidebar" b="sidebarClose" on={narrow ? narrowSidebar : !collapsed} /></button>
         <div className="brand" data-tauri-drag-region><div className="logo"><Icon n="file" size={13} /></div><span className="nm">Paperlight</span></div>
         {docs.length > 1 ? (
           <div className="tabs">{docs.map((d) => (
@@ -299,10 +299,9 @@ export default function App() {
         )}
         {view === "reader" && activeDoc && (
           <>
-            <div className="seg">
-              {([["continuous", "scroll", "Continuous"], ["single", "single", "Single page"], ["book", "book", "Book"], ["grid", "grid", "Grid"]] as const).map(([m, ic, t]) => (
-                <button key={m} className={"icon-btn" + (mode === m ? " on" : "")} title={t} onClick={() => setMode(m)}><Icon n={ic} size={16} /></button>))}
-            </div>
+            <LiquidTabs value={mode} onChange={setMode} tabs={[
+              { id: "continuous", icon: "scroll", title: "Continuous" }, { id: "single", icon: "single", title: "Single page" },
+              { id: "book", icon: "book", title: "Book" }, { id: "grid", icon: "grid", title: "Grid" }]} />
             <button className="icon-btn" title="Delete this PDF" onClick={() => setDel({ path: activeDoc.path, name: activeDoc.name })}><Icon n="trash" /></button>
             <button className="icon-btn" title="Close this document" onClick={() => closeDoc(activeDoc.key)}><Icon n="x" /></button>
           </>
@@ -321,20 +320,21 @@ export default function App() {
       </div>
 
       <div className="body">
+        {narrow && narrowSidebar && <div className="scrim" onClick={() => setNarrowSidebar(false)} />}
         <nav className={"sidebar glass" + (collapsed ? " collapsed" : "") + (narrowSidebar ? "" : " hide-narrow")}>
-          <button className={"nav" + (navOn("library") ? " on" : "")} onClick={() => goSection("library")}><Icon n="library" color={NAVC.library} /><span className="lbl">Library</span></button>
-          <button className={"nav" + (navOn("recent") ? " on" : "")} onClick={() => goSection("recent")}><Icon n="clock" color={NAVC.recent} /><span className="lbl">Recent</span></button>
-          <button className={"nav" + (navOn("favorites") ? " on" : "")} onClick={() => goSection("favorites")}><Icon n="heart" color={NAVC.favorites} /><span className="lbl">Favorites</span></button>
-          <button className={"nav" + (navOn("reading") ? " on" : "")} onClick={() => goSection("reading")}><Icon n="book" color={NAVC.reading} /><span className="lbl">Continue reading</span></button>
-          <button className={"nav" + (navOn("bookmarks") ? " on" : "")} onClick={() => goSection("bookmarks")}><Icon n="bookmark" color={NAVC.bookmarks} /><span className="lbl">Bookmarks</span></button>
-          <button className={"nav" + (navOn("annotated") ? " on" : "")} onClick={() => goSection("annotated")}><Icon n="highlight" color={NAVC.annotated} /><span className="lbl">Annotated PDFs</span></button>
+          <button className={"nav" + (navOn("library") ? " on" : "")} onClick={() => goSection("library")}><Icon n="library" /><span className="lbl">Library</span></button>
+          <button className={"nav" + (navOn("recent") ? " on" : "")} onClick={() => goSection("recent")}><Icon n="clock" /><span className="lbl">Recent</span></button>
+          <button className={"nav" + (navOn("favorites") ? " on" : "")} onClick={() => goSection("favorites")}><Icon n="heart" /><span className="lbl">Favorites</span></button>
+          <button className={"nav" + (navOn("reading") ? " on" : "")} onClick={() => goSection("reading")}><Icon n="book" /><span className="lbl">Continue reading</span></button>
+          <button className={"nav" + (navOn("bookmarks") ? " on" : "")} onClick={() => goSection("bookmarks")}><Icon n="bookmark" /><span className="lbl">Bookmarks</span></button>
+          <button className={"nav" + (navOn("annotated") ? " on" : "")} onClick={() => goSection("annotated")}><Icon n="highlight" /><span className="lbl">Annotated PDFs</span></button>
           {topFolders.length > 0 && <div className="grp">Folders</div>}
           {topFolders.map((f) => (
             <button key={f.folder} className={"nav sub" + (navOn("folder") && folder === f.folder ? " on" : "")} title={f.folder} onClick={() => goSection("folder", f.folder)}>
-              <Icon n="folder" size={15} color={NAVC.folder} /><span className="lbl">{f.folder.split(/[\\/]/).filter(Boolean).slice(-1)[0] || f.folder}</span><span className="cnt">{f.count}</span>
+              <Icon n="folder" size={15} /><span className="lbl">{f.folder.split(/[\\/]/).filter(Boolean).slice(-1)[0] || f.folder}</span><span className="cnt">{f.count}</span>
             </button>))}
           <div className="spacer" />
-          <button className={"nav" + (view === "settings" ? " on" : "")} onClick={() => { setView("settings"); setNarrowSidebar(false); }}><Icon n="settings" color={NAVC.settings} /><span className="lbl">Settings</span></button>
+          <button className={"nav" + (view === "settings" ? " on" : "")} onClick={() => { setView("settings"); setNarrowSidebar(false); }}><Icon n="settings" /><span className="lbl">Settings</span></button>
           {docs.length > 0 && view !== "reader" && <button className="nav" onClick={() => setView("reader")}><Icon n="file" /><span className="lbl">Back to reading</span></button>}
         </nav>
 

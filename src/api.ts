@@ -127,9 +127,27 @@ export interface Prefs {
   libraryLayout: "grid" | "list";
   scanAsked: boolean;
   sidebarCollapsed: boolean;
+  shortcuts: Record<string, string>;
 }
 export const DEFAULT_PREFS: Prefs = {
   theme: "system", defaultMode: "continuous", defaultZoom: "fitWidth", bookRtl: false, bookGap: 0, thumbSize: 180,
   backgroundScan: true, fullText: false, colors: ["#FFD60A", "#30D158", "#0A84FF", "#FF453A", "#BF5AF2"], penWidth: 3,
-  reduceGlass: false, libraryLayout: "grid", scanAsked: false, sidebarCollapsed: false,
+  reduceGlass: false, libraryLayout: "grid", scanAsked: false, sidebarCollapsed: false, shortcuts: {},
 };
+
+/** Shortcuts you can change in Settings. */
+export const SHORTCUTS: { id: string; label: string; def: string }[] = [
+  { id: "find", label: "Search in PDF", def: "Ctrl+F" },
+  { id: "print", label: "Print", def: "Ctrl+P" },
+  { id: "save", label: "Save pending changes now", def: "Ctrl+S" },
+  { id: "bookmark", label: "Bookmark this page", def: "Ctrl+D" },
+  { id: "zoomIn", label: "Zoom in", def: "Ctrl+=" },
+  { id: "zoomOut", label: "Zoom out", def: "Ctrl+-" },
+  { id: "fitPage", label: "Fit page", def: "Ctrl+0" },
+  { id: "nextPage", label: "Next page", def: "ArrowRight" },
+  { id: "prevPage", label: "Previous page", def: "ArrowLeft" },
+  { id: "tools", label: "Show / hide the tools", def: "T" },
+  { id: "stars", label: "Show / hide the star list", def: "S" },
+];
+export const shortcutOf = (p: { shortcuts?: Record<string, string> }, id: string) =>
+  p.shortcuts?.[id] ?? SHORTCUTS.find((s) => s.id === id)!.def;

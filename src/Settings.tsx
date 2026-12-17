@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { api, fmtSize, type Boot, type Prefs, type ScanProgress } from "./api";
+import { api, fmtSize, SHORTCUTS, shortcutOf, type Boot, type Prefs, type ScanProgress } from "./api";
+import { Dropdown, ShortcutRecorder, prettyCombo } from "./kit";
 import { Icon } from "./ui";
 
 function Switch({ on, set, disabled }: { on: boolean; set: (v: boolean) => void; disabled?: boolean }) {
@@ -39,16 +40,16 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
 
       <div className="sect"><h3>Appearance</h3>
         <div className="set-row"><div className="l">Theme</div>
-          <select value={prefs.theme} onChange={(e) => up({ theme: e.target.value as Prefs["theme"] })}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+          <Dropdown align="end" value={prefs.theme} onChange={(v) => up({ theme: v })} options={[{ value: "system", label: "System", icon: "settings" }, { value: "light", label: "Light", icon: "sun" }, { value: "dark", label: "Dark", icon: "moon" }]} /></div>
         <div className="set-row"><div className="l">Reduce transparency<small>Turns off the glass blur. Saves battery and GPU on older laptops.</small></div>
           <Switch on={prefs.reduceGlass} set={(v) => up({ reduceGlass: v })} /></div>
       </div>
 
       <div className="sect"><h3>Reading</h3>
         <div className="set-row"><div className="l">Default reading mode</div>
-          <select value={prefs.defaultMode} onChange={(e) => up({ defaultMode: e.target.value as Prefs["defaultMode"] })}><option value="continuous">Continuous</option><option value="single">Single page</option><option value="book">Book</option><option value="grid">Grid</option></select></div>
+          <Dropdown align="end" value={prefs.defaultMode} onChange={(v) => up({ defaultMode: v })} options={[{ value: "continuous", label: "Continuous", icon: "scroll" }, { value: "single", label: "Single page", icon: "single" }, { value: "book", label: "Book", icon: "book" }, { value: "grid", label: "Grid", icon: "grid" }]} /></div>
         <div className="set-row"><div className="l">Default zoom</div>
-          <select value={prefs.defaultZoom} onChange={(e) => up({ defaultZoom: e.target.value as Prefs["defaultZoom"] })}><option value="fitWidth">Fit width</option><option value="fitPage">Fit page</option><option value="actual">Actual size</option></select></div>
+          <Dropdown align="end" value={prefs.defaultZoom} onChange={(v) => up({ defaultZoom: v })} options={[{ value: "fitWidth", label: "Fit width" }, { value: "fitPage", label: "Fit page" }, { value: "actual", label: "Actual size" }]} /></div>
         <div className="set-row"><div className="l">Book view: right-to-left<small>For manga and right-to-left languages.</small></div><Switch on={prefs.bookRtl} set={(v) => up({ bookRtl: v })} /></div>
         <div className="set-row"><div className="l">Book view: page spacing ({prefs.bookGap}px)</div>
           <input type="range" min={0} max={40} value={prefs.bookGap} onChange={(e) => up({ bookGap: +e.target.value })} /></div>
@@ -82,10 +83,25 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
           <input type="range" min={1} max={14} step={0.5} value={prefs.penWidth} onChange={(e) => up({ penWidth: +e.target.value })} /></div>
       </div>
 
-      <div className="sect"><h3>Keyboard shortcuts</h3>
-        {[["Ctrl + O", "Open PDF"], ["Ctrl + F", "Search in PDF"], ["Ctrl + P", "Print"], ["Ctrl + Plus / Minus", "Zoom in / out"], ["Ctrl + 0", "Fit page"], ["Ctrl + S", "Save pending changes now"], ["Ctrl + D", "Bookmark page"], ["← / →", "Previous / next page"], ["F11", "Full screen"], ["Esc", "Close menus, leave full screen"]].map(([k, v]) => (
-          <div className="set-row" key={k}><div className="l">{v}</div><span className="kbd">{k}</span></div>))}
-      </div>
+      {!boot.is_android && (
+        <div className="sect"><h3>Keyboard shortcuts</h3>
+          <p className="hint">Click a shortcut, then press the keys you want. Backspace goes back to the default.</p>
+          {SHORTCUTS.map((x) => (
+            <div className="set-row" key={x.id}><div className="l">{x.label}</div>
+              <ShortcutRecorder value={shortcutOf(prefs, x.id)} def={x.def} onChange={(c) => {
+                const next = { ...(prefs.shortcuts ?? {}) };
+                if (c === null || c === x.def) delete next[x.id];
+                else {
+                  const clash = SHORTCUTS.find((o) => o.id !== x.id && shortcutOf(prefs, o.id) === c);
+                  if (clash) return toast(`${prettyCombo(c).join(" + ")} is already used for "${clash.label}".`, "error");
+                  next[x.id] = c;
+                }
+                up({ shortcuts: next });
+              }} /></div>))}
+          {[["Ctrl + O", "Open PDF"], ["Ctrl + Z / Y", "Undo / redo"], ["F11", "Full screen"], ["Esc", "Close menus, leave full screen"]].map(([k, v]) => (
+            <div className="set-row" key={k}><div className="l">{v}</div><span className="kbd">{k}</span></div>))}
+        </div>
+      )}
 
       <div className="sect"><h3>Storage</h3>
         <div className="set-row"><div className="l">Thumbnail cache<small>{cache ? fmtSize(cache.thumbnails_bytes) : "…"}</small></div>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmtSize, thumbUrl, type Bookmark, type PdfRow, type Prefs, type ScanProgress, type StarRow } from "./api";
+import { Dropdown, IconMorph, LiquidTabs } from "./kit";
 import { Icon } from "./ui";
 
 export type Section = "library" | "recent" | "favorites" | "annotated" | "reading" | "folder" | "stars" | "bookmarks";
@@ -82,14 +83,12 @@ export default function Library({ section, folder, search, prefs, setPrefs, scan
         <h1>{title}</h1>
         {section !== "stars" && section !== "bookmarks" && (
           <>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort by">
-              <option value="name">Name</option><option value="modified">Modified</option><option value="opened">Last opened</option><option value="size">Size</option><option value="added">Date added</option>
-            </select>
-            <button className="icon-btn" title={desc ? "Descending" : "Ascending"} onClick={() => setDesc(!desc)}><span style={{ fontWeight: 700 }}>{desc ? "↓" : "↑"}</span></button>
-            <div className="seg">
-              <button className={"icon-btn" + (prefs.libraryLayout === "grid" ? " on" : "")} title="Grid" onClick={() => setPrefs({ ...prefs, libraryLayout: "grid" })}><Icon n="grid" size={16} /></button>
-              <button className={"icon-btn" + (prefs.libraryLayout === "list" ? " on" : "")} title="List" onClick={() => setPrefs({ ...prefs, libraryLayout: "list" })}><Icon n="list" size={16} /></button>
-            </div>
+            <Dropdown label="Sort by" value={sort} onChange={setSort} align="end" options={[
+              { value: "name", label: "Name" }, { value: "modified", label: "Modified" }, { value: "opened", label: "Last opened" },
+              { value: "size", label: "Size" }, { value: "added", label: "Date added" }]} />
+            <button className={"icon-btn" + (desc ? " on" : "")} title={desc ? "Descending" : "Ascending"} onClick={() => setDesc(!desc)}><IconMorph a="arrowUp" b="arrowDown" on={desc} size={18} /></button>
+            <LiquidTabs value={prefs.libraryLayout} onChange={(v) => setPrefs({ ...prefs, libraryLayout: v })}
+              tabs={[{ id: "grid", icon: "grid", title: "Grid" }, { id: "list", icon: "list", title: "List" }]} />
           </>
         )}
         {onOpenFile && <button className="btn" onClick={onOpenFile}>Open PDF…</button>}
