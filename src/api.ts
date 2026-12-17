@@ -82,11 +82,15 @@ export const api = {
   revealFile: (path: string) => invoke<void>("reveal_file", { path }),
 };
 
+export let isAndroid = false;
 let nonce = 0;
 let base = "pl://localhost";
 export function setImageBase(b: Boot) {
   nonce = b.nonce;
-  base = b.is_windows ? "http://pl.localhost" : "pl://localhost";
+  // Windows and Android both serve custom protocols as http://<name>.localhost
+  base = b.is_windows || b.is_android ? "http://pl.localhost" : "pl://localhost";
+  isAndroid = b.is_android;
+  if (b.is_android) document.documentElement.classList.add("android");
 }
 export const pageUrl = (doc: number, page: number, width: number, ver: number) => `${base}/r/${nonce}/${doc}/${page}/${width}?v=${ver}`;
 export const thumbUrl = (id: number, mtime: number, width: number) => `${base}/t/${nonce}/${id}/${mtime}/${width}`;

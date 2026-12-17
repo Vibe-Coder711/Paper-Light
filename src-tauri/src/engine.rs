@@ -227,7 +227,7 @@ impl Engine {
         let bmp = p.render_with_config(&cfg).map_err(e)?;
         let img = bmp.as_image().into_rgb8();
         let mut out = Vec::with_capacity(160_000);
-        JpegEncoder::new_with_quality(&mut out, 86).encode_image(&img).map_err(e)?;
+        JpegEncoder::new_with_quality(&mut out, if cfg!(target_os = "android") { 78 } else { 86 }).encode_image(&img).map_err(e)?;
         Ok(out)
     }
 

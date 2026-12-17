@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { hexToRgb, pageUrl, softHex, type AnnotSpec, type PageData } from "./api";
+import { hexToRgb, isAndroid, pageUrl, softHex, type AnnotSpec, type PageData } from "./api";
 import type { Ctx, Rect4 } from "./ctx";
 import { Icon, useMorph } from "./ui";
 
@@ -28,8 +28,8 @@ export function PageImg({ src, onShown }: { src: string; onShown?: () => void })
 }
 
 export function imgWidth(cssW: number) {
-  const dpr = window.devicePixelRatio || 1;
-  return Math.min(3200, Math.max(160, Math.ceil((cssW * dpr) / 128) * 128));
+  const dpr = Math.min(window.devicePixelRatio || 1, isAndroid ? 2 : 4);
+  return Math.min(isAndroid ? 1792 : 3200, Math.max(160, Math.ceil((cssW * dpr) / 128) * 128));
 }
 
 const starPts = (cx: number, cy: number, R: number) =>

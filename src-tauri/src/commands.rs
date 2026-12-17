@@ -301,10 +301,21 @@ pub async fn redo_annot(st: St<'_>, id: u64) -> Res<Hist> {
 /// Moves the PDF to the Recycle Bin and removes it from the library.
 #[tauri::command]
 pub async fn delete_pdf(st: St<'_>, path: String) -> Res<()> {
+    // Windows' Recycle Bin only accepts plain backslash paths (no "/" and no "\\?\\" prefix)
+    let mut clean = path.clone();
+    if cfg!(windows) {
+        clean = clean.trim_start_matches("\\\\?\\").replace('/', "\\");
+    }
+    let file = PathBuf::from(&clean);
+    if !file.exists() {
+        // already gone from disk: just forget it
+        st.db.delete_paths(&[path])?;
+        return Ok(());
+    }
     #[cfg(not(target_os = "android"))]
-    trash::delete(&path).map_err(|e| format!("Could not delete the file: {e}"))?;
+    trash::delete(&file).map_err(|e| format!("Could not delete the file: {e}"))?;
     #[cfg(target_os = "android")]
-    std::fs::remove_file(&path).map_err(|e| format!("Could not delete the file: {e}"))?;
+    std::fs::remove_file(&file).map_err(|e| format!("Could not delete the file: {e}"))?;
     st.db.delete_paths(&[path])?;
     Ok(())
 }
