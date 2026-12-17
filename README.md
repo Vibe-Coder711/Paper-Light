@@ -30,3 +30,6 @@ See `DEVELOPMENT.md` for the architecture, what is finished, what was tested, an
 ## Credits
 Icons: Hairline Icons (MIT) from https://github.com/Hairline-UI/hairline-icons. License copy: src/HAIRLINE-ICONS-LICENSE.txt
 The liquid tabs, dropdown menu, shortcut recorder and icon morph in src/kit.tsx are our own implementations inspired by Hairline UI.
+
+## AI assistant (v0.3.0)
+Floating "Ask AI" button in the reader. Uses your own free Gemini key (Settings > AI assistant). Sends only what you choose (page, selection, whole PDF) and only when you ask. Source: src/ai.ts, src/AiChat.tsx.

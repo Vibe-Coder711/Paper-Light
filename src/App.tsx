@@ -349,7 +349,7 @@ export default function App() {
             <div key={d.key} style={{ display: view === "reader" && d.key === active ? "block" : "none", position: "absolute", inset: 0 }}>
               {d.key === active && view === "reader" && (
                 <Reader doc={d} prefs={prefs} mode={mode} setMode={setMode} toast={toast} onPage={onPage} zen={zen} setZen={setZen}
-                  fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} dialogOpen={!!pw || scanDialog} />
+                  fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} dialogOpen={!!pw || scanDialog} onOpenSettings={() => setView("settings")} />
               )}
             </div>
           ))}

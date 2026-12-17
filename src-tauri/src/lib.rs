@@ -239,6 +239,7 @@ pub fn run() {
             commands::close_pdf,
             commands::save_now,
             commands::page_data,
+            commands::page_image_b64,
             commands::doc_info,
             commands::search_doc,
             commands::add_annot,

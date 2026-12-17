@@ -283,14 +283,26 @@ export function PageView({ ctx, page, relative }: { ctx: Ctx; page: number; rela
     if (!ok) setPending([]);
   };
 
-  const copySel = () => {
+  const selText = () => {
     const d = dataRef.current;
-    if (!d || !sel) return;
+    if (!d || !sel) return "";
     const chars = ensureChars(d);
     const lo = Math.min(sel.a, sel.b), hi = Math.max(sel.a, sel.b);
-    navigator.clipboard?.writeText(chars.slice(lo, hi + 1).join("").replace(/\r\n/g, "\n")).catch(() => {});
+    return chars.slice(lo, hi + 1).join("").replace(/\r\n/g, "\n");
+  };
+  const copySel = () => {
+    const t = selText();
+    if (!t) return;
+    navigator.clipboard?.writeText(t).catch(() => {});
     setSel(null);
     setShowBar(false);
+  };
+  const askSel = () => {
+    const t = selText();
+    if (!t) return;
+    setSel(null);
+    setShowBar(false);
+    ctx.askAi(t, page);
   };
 
   const saveNote = async (at: [number, number], text: string) => {
@@ -396,6 +408,7 @@ export function PageView({ ctx, page, relative }: { ctx: Ctx; page: number; rela
           <button className="icon-btn" title="Star" onClick={() => applyMarkup("star")} disabled={locked} style={{ color: STAR }}><Icon n="star" /></button>
           <button className="icon-btn" title="Add note" disabled={locked} onClick={() => { setNoteAt([rects[0][0], rects[0][3]]); setNoteText(""); setShowBar(false); setSel(null); }}><Icon n="note" /></button>
           <button className="icon-btn" title="Copy" onClick={copySel}><Icon n="copy" /></button>
+          <button className="icon-btn" title="Ask AI about this" onClick={askSel}><Icon n="sparkles" /></button>
         </div>
       )}
       {noteAt && (

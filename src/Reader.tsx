@@ -5,6 +5,7 @@ import { BookView, ContinuousView, GridView, SingleView, spreadCount, spreadOf, 
 import { imgWidth } from "./PageView";
 import { Icon, useMorph } from "./ui";
 import { LiquidTabs, eventCombo } from "./kit";
+import AiChat, { type AiSel } from "./AiChat";
 
 type Panel = null | "annots" | "search" | "bookmarks" | "info";
 type ZoomMode = "fitWidth" | "fitPage" | "actual" | "custom";
@@ -24,9 +25,13 @@ interface Props {
   fullscreen: boolean;
   toggleFullscreen: () => void;
   dialogOpen: boolean;
+  onOpenSettings: () => void;
 }
 
-export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, setZen, fullscreen, toggleFullscreen, dialogOpen }: Props) {
+export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, setZen, fullscreen, toggleFullscreen, dialogOpen, onOpenSettings }: Props) {
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiSel, setAiSel] = useState<AiSel | null>(null);
+  const askAi = useCallback((text: string, pg: number) => { setAiSel({ text, page: pg, k: Date.now() }); setAiOpen(true); }, []);
   const n = doc.info.pages;
   const sizes = doc.info.sizes;
   const [page, setPageState] = useState(Math.min(doc.page, Math.max(0, n - 1)));
@@ -356,7 +361,7 @@ export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, 
   const ctx: Ctx = {
     docId: doc.docId, sizes, scale, vers, tool, color, penWidth, readOnly: doc.info.read_only,
     colors: prefs.colors, setColor, getData, annotate, hits: hitMap, curHit, toast, page, goto,
-    stars, removeStar, flash,
+    stars, removeStar, flash, askAi,
   };
 
   const recoverNow = async () => {
@@ -399,6 +404,7 @@ export default function Reader({ doc, prefs, mode, setMode, toast, onPage, zen, 
           </div>
         )}
 
+        <AiChat ctx={ctx} docName={doc.name} prefs={prefs} open={aiOpen} setOpen={setAiOpen} sel={aiSel} onOpenSettings={onOpenSettings} />
         <div className="tools-zone">
           {tm.mounted && (
             <div className={"tools-wrap " + tm.cls}>

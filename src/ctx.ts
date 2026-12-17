@@ -23,6 +23,7 @@ export interface Ctx {
   goto: (p: number, y?: number) => void;
   stars: AnnotInfo[];
   removeStar: (a: AnnotInfo) => void;
+  askAi: (text: string, page: number) => void;
   flash: { page: number; rect: Rect4; k: number } | null;
 }
 
