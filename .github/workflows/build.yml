@@ -2,7 +2,7 @@ name: Build Paperlight (Windows + Android)
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, ai-test]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -45,7 +45,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v__VERSION__
+          # only real releases (main / master / tags) publish a GitHub Release; test branches just build
+          tagName: ${{ (github.ref_name == 'main' || github.ref_name == 'master' || startsWith(github.ref, 'refs/tags/')) && 'v__VERSION__' || '' }}
           releaseName: "Paperlight v__VERSION__"
           releaseBody: "Windows: download the .exe (setup) file below. Android: download the .apk file below (Android 10 or newer)."
           releaseDraft: false
@@ -119,6 +120,7 @@ jobs:
           path: ${{ env.APK_FILE }}
 
       - name: Add the APK to the GitHub Release
+        if: ${{ github.ref_name == 'main' || github.ref_name == 'master' || startsWith(github.ref, 'refs/tags/') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
