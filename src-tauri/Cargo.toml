@@ -1,6 +1,6 @@
 [package]
 name = "paperlight"
-version = "0.3.3"
+version = "0.3.5"
 description = "Paperlight - lightweight PDF reader"
 edition = "2021"
 rust-version = "1.85"

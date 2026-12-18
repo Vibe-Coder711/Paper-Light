@@ -1,7 +1,7 @@
 {
   "name": "paperlight",
   "private": true,
-  "version": "0.3.3",
+  "version": "0.3.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,10 @@
     "@tauri-apps/api": "~2.11.0",
     "@tauri-apps/plugin-dialog": "~2.7.3",
     "@tauri-apps/plugin-opener": "~2.5.5",
+    "dompurify": "^3.5.1",
+    "katex": "^0.18.10",
+    "marked": "^18.4.2",
+    "marked-katex-extension": "^5.1.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

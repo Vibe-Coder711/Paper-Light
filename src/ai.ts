@@ -68,16 +68,17 @@ export const SYSTEM = [
   "You are the reading assistant inside Paperlight, a PDF reader.",
   "Use the PDF text given in the user's message as your main source. If the answer is not in it, say so plainly, then you may add general knowledge and say that you did.",
   "Use simple, plain English unless the user writes in another language.",
-  "For maths: work step by step, double-check every calculation, and finish with a clear final answer. Write maths in plain text with Unicode symbols (x², √, ½, ×, ÷, π). Never use LaTeX or dollar signs.",
+  "For maths: work step by step, double-check every calculation, and finish with a clear final answer. Write formulas in LaTeX between dollar signs, like $x^2+3x$, and use $$...$$ for big formulas on their own line. Use Markdown tables when a table helps.",
   "When you use something from the PDF, mention the page like (p. 12).",
   "Keep answers short unless the user asks for detail.",
 ].join(" ");
 
 const okThink: Record<string, number> = {}; // which "think less" setting worked for each model
 
-export async function streamChat(o: { key: string; model: string; turns: Turn[]; code: boolean; fast: boolean; signal?: AbortSignal; onText: (t: string) => void }): Promise<{ usedCode: boolean }> {
+export async function streamChat(o: { key: string; model: string; turns: Turn[]; code: boolean; fast: boolean; signal?: AbortSignal; onText: (t: string) => void; onThought?: (t: string) => void }): Promise<{ usedCode: boolean }> {
   // "Fast" asks the model to think only a little. Different models use different settings, so try them in turn.
-  const variants: (Record<string, unknown> | null)[] = o.fast ? [{ thinkingLevel: "low" }, { thinkingBudget: 0 }, null] : [null];
+  // "Deep" asks for thought summaries too, so you can watch it work while it thinks.
+  const variants: (Record<string, unknown> | null)[] = o.fast ? [{ thinkingLevel: "low" }, { thinkingBudget: 0 }, null] : [{ includeThoughts: true }, null];
   const once = async (think: Record<string, unknown> | null) => {
     const gen: Record<string, unknown> = { temperature: 0.3 };
     if (think) gen.thinkingConfig = think;
@@ -103,7 +104,7 @@ export async function streamChat(o: { key: string; model: string; turns: Turn[];
         if (j.promptFeedback?.blockReason) throw new AiError("blocked", "Google blocked this request (" + String(j.promptFeedback.blockReason).toLowerCase() + "). Try rephrasing, or send a smaller part.");
         for (const p of j.candidates?.[0]?.content?.parts ?? []) {
           if (p.executableCode || p.codeExecutionResult) usedCode = true;
-          else if (typeof p.text === "string" && !p.thought) o.onText(p.text);
+          else if (typeof p.text === "string") { if (p.thought) o.onThought?.(p.text); else o.onText(p.text); }
         }
       };
       for (;;) {
@@ -128,24 +129,4 @@ export async function streamChat(o: { key: string; model: string; turns: Turn[];
     }
   }
   throw new AiError("other", "Something went wrong.");
-}
-
-/** Tiny, safe markdown: **bold**, `code`, # headings, - lists, 1. lists. */
-export interface MdBlock { t: "p" | "h" | "ul" | "ol" | "code"; items: string[] }
-export function parseMd(src: string): MdBlock[] {
-  const out: MdBlock[] = [];
-  const lines = src.replace(/\r/g, "").split("\n");
-  let i = 0;
-  while (i < lines.length) {
-    const l = lines[i];
-    if (l.startsWith("```")) { const b: string[] = []; i++; while (i < lines.length && !lines[i].startsWith("```")) b.push(lines[i++]); i++; out.push({ t: "code", items: [b.join("\n")] }); continue; }
-    if (/^\s*[-*•]\s+/.test(l)) { const b: string[] = []; while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) b.push(lines[i++].replace(/^\s*[-*•]\s+/, "")); out.push({ t: "ul", items: b }); continue; }
-    if (/^\s*\d+[.)]\s+/.test(l)) { const b: string[] = []; while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) b.push(lines[i++].replace(/^\s*\d+[.)]\s+/, "")); out.push({ t: "ol", items: b }); continue; }
-    if (/^#{1,4}\s+/.test(l)) { out.push({ t: "h", items: [l.replace(/^#{1,4}\s+/, "")] }); i++; continue; }
-    if (!l.trim()) { i++; continue; }
-    const b: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(\s*[-*•]\s+|\s*\d+[.)]\s+|#{1,4}\s+|```)/.test(lines[i])) b.push(lines[i++]);
-    out.push({ t: "p", items: [b.join("\n")] });
-  }
-  return out;
 }

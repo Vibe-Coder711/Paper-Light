@@ -1,13 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
-import { api, errText, type Prefs } from "./api";
-import { AiError, listModels, type AiModel, parseMd, pickDefault, streamChat, type Part, type Turn } from "./ai";
+import React, { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { api, errText, openLink, type Prefs } from "./api";
+import { renderMd } from "./md";
+import { AiError, listModels, type AiModel, pickDefault, streamChat, type Part, type Turn } from "./ai";
 import type { Ctx } from "./ctx";
 import AiSetup from "./AiSetup";
 import { Dropdown, LiquidTabs } from "./kit";
 import { Icon, useMorph } from "./ui";
 
 type Scope = "page" | "selection" | "doc";
-interface Msg { id: number; role: "user" | "ai"; text: string; label?: string; note?: string; error?: AiError | string; pending?: boolean; stopped?: boolean; code?: boolean }
+interface Msg { id: number; role: "user" | "ai"; text: string; thinking?: string; label?: string; note?: string; error?: AiError | string; pending?: boolean; stopped?: boolean; code?: boolean }
 export interface AiSel { text: string; page: number; k: number }
 
 const ACK = "pl-ai-ack";
@@ -18,21 +19,29 @@ const QUICK: [string, string, boolean?][] = [
   ["Solve the maths", "Solve every maths problem here step by step, and double-check the answers.", true],
 ];
 
-function Inline({ s }: { s: string }) {
-  const parts = s.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-  return <>{parts.map((p, i) => p.startsWith("**") && p.endsWith("**") && p.length > 4 ? <b key={i}>{p.slice(2, -2)}</b> : p.startsWith("`") && p.endsWith("`") && p.length > 2 ? <code key={i}>{p.slice(1, -1)}</code> : <React.Fragment key={i}>{p}</React.Fragment>)}</>;
-}
 function Md({ text }: { text: string }) {
-  return (
-    <div className="md">
-      {parseMd(text).map((b, i) =>
-        b.t === "ul" ? <ul key={i}>{b.items.map((x, j) => <li key={j}><Inline s={x} /></li>)}</ul>
-        : b.t === "ol" ? <ol key={i}>{b.items.map((x, j) => <li key={j}><Inline s={x} /></li>)}</ol>
-        : b.t === "h" ? <h4 key={i}><Inline s={b.items[0]} /></h4>
-        : b.t === "code" ? <pre key={i}>{b.items[0]}</pre>
-        : <p key={i}><Inline s={b.items[0]} /></p>)}
-    </div>
-  );
+  const deferred = useDeferredValue(text);
+  const html = useMemo(() => renderMd(deferred), [deferred]);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // a "Copy" button on every code block
+    ref.current?.querySelectorAll("pre").forEach((pre) => {
+      if (pre.querySelector(".code-copy")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "code-copy"; b.textContent = "Copy";
+      pre.appendChild(b);
+    });
+  }, [html]);
+  const click = (e: React.MouseEvent) => {
+    const t = e.target as HTMLElement;
+    const a = t.closest("a");
+    if (a) { e.preventDefault(); const h = a.getAttribute("href") ?? ""; if (/^https?:/i.test(h)) openLink(h); return; }
+    if (t.classList.contains("code-copy")) {
+      const code = t.parentElement?.querySelector("code")?.textContent ?? "";
+      navigator.clipboard?.writeText(code).then(() => { t.textContent = "Copied"; setTimeout(() => (t.textContent = "Copy"), 1200); }).catch(() => {});
+    }
+  };
+  return <div className="md" ref={ref} onClick={click} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 interface Props { ctx: Ctx; docName: string; prefs: Prefs; open: boolean; setOpen: (v: boolean) => void; sel: AiSel | null; onOpenSettings: () => void; onPrefs: (p: Partial<Prefs>) => void }
@@ -41,6 +50,7 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
   const [justSetup, setJustSetup] = useState(false);
   const [models, setModels] = useState<AiModel[]>([]);
   const [secs, setSecs] = useState(0);
+  const [wide, setWide] = useState(false);
   const m = useMorph(open, 300);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -112,12 +122,14 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
     let aiId = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let timedOut = false;
+    let firstText = false;
     try {
       const c = await buildContext(ac.signal);
       if (!c) return;
       const sent = c.text.length + prompt.length;
       setStatus(c.images.length ? "Sent a picture of the page to Google. Waiting for the first words…" : `Sent ${sent.toLocaleString()} characters to Google. Waiting for the first words…`);
-      timer = setTimeout(() => { timedOut = true; ac.abort(); }, 75_000);
+      // only a very long safety limit (8 minutes), so slow big models are never cut off early
+      timer = setTimeout(() => { timedOut = true; ac.abort(); }, 480_000);
       let model = prefs.aiModel;
       if (!model) model = pickDefault(await listModels(key));
       if (!model) throw new AiError("model", "No usable model was found for this key.");
@@ -126,12 +138,12 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
       aiId = addMsg({ role: "ai", text: "", pending: true, note: c.note });
       let code = opts?.calc ?? prefs.aiCalc;
       const fast = !(opts?.deep ?? prefs.aiDeep);
-      const run = () => streamChat({ key, model: model!, turns: [...history, { role: "user", parts: cur }], code, fast, signal: ac.signal, onText: (t) => { if (timer) { clearTimeout(timer); timer = undefined; setStatus(""); } patch(aiId, (x) => ({ text: x.text + t })); } });
+      const run = () => streamChat({ key, model: model!, turns: [...history, { role: "user", parts: cur }], code, fast, signal: ac.signal, onThought: (t) => { setStatus(""); patch(aiId, (x) => ({ thinking: (x.thinking ?? "") + t })); }, onText: (t) => { if (!firstText) { firstText = true; setStatus(""); } if (timer) { clearTimeout(timer); timer = undefined; } patch(aiId, (x) => ({ text: x.text + t })); } });
       let res;
       try { res = await run(); } catch (e) { if (e instanceof AiError && e.kind === "tool" && code) { code = false; res = await run(); } else throw e; }
       patch(aiId, (x) => ({ pending: false, code: res.usedCode, text: x.text || "(The AI sent an empty answer. Try asking again.)" }));
     } catch (e) {
-      if (timedOut) { const msg = new AiError("other", "Google did not answer in time (over 75 seconds). Try “Page” or “Selection” instead of the whole PDF, or pick a “Lite” model at the top."); if (aiId) patch(aiId, { pending: false, error: msg }); else addMsg({ role: "ai", text: "", error: msg }); }
+      if (timedOut) { const msg = new AiError("other", "Google took more than 8 minutes, so I stopped waiting. Try “Page” or “Selection” instead of the whole PDF, or switch to Fast mode or a “Lite” model."); if (aiId) patch(aiId, { pending: false, error: msg }); else addMsg({ role: "ai", text: "", error: msg }); }
       else if ((e as Error)?.name === "AbortError") { if (aiId) patch(aiId, { pending: false, stopped: true }); else addMsg({ role: "ai", text: "Stopped.", stopped: true }); }
       else if (aiId) patch(aiId, (x) => ({ pending: false, error: e instanceof AiError ? e : errText(e), text: x.text }));
       else addMsg({ role: "ai", text: "", error: e instanceof AiError ? e : errText(e) });
@@ -151,7 +163,7 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
         <Icon n="sparkles" size={16} /><span>AI</span>
       </button>
       {m.mounted && (
-        <div className={"ai-win glass " + m.cls}>
+        <div className={"ai-win glass " + m.cls + (wide ? " wide" : "")}>
           <header>
             <span className="ic"><Icon n="sparkles" size={18} /></span>
             <div className="ttl"><h3>Ask AI</h3>
@@ -160,6 +172,7 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
                     options={(models.some((m) => m.id === prefs.aiModel) || !prefs.aiModel ? models : [{ id: prefs.aiModel, name: prefs.aiModel }, ...models]).map((m) => ({ value: m.id, label: m.name }))} />
                 : <small>{prefs.aiModel || "Gemini"}</small>}
             </div>
+            <button className="icon-btn tiny" title={wide ? "Make the window smaller" : "Make the window bigger (good for tables)"} onClick={() => setWide(!wide)}><Icon n={wide ? "restore" : "fullscreen"} size={16} /></button>
             {!noKey && !justSetup && <button className={"chip-btn mini" + (prefs.aiDeep ? " on" : "")} title={prefs.aiDeep ? "Deep: thinks longer. Better for hard maths, but slower. Tap for Fast." : "Fast: thinks only a little. Tap for Deep (better for hard maths, slower)."} onClick={() => onPrefs({ aiDeep: !prefs.aiDeep })}><Icon n={prefs.aiDeep ? "brain" : "zap"} size={14} />{prefs.aiDeep ? "Deep" : "Fast"}</button>}
             {msgs.length > 0 && <button className="icon-btn tiny" title="Clear chat" onClick={() => { stop(); setMsgs([]); }}><Icon n="trash" size={16} /></button>}
             <button className="icon-btn tiny" title="Close" onClick={() => setOpen(false)}><Icon n="x" size={16} /></button>
@@ -194,7 +207,8 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
                     ) : (
                       <>
                         {x.note && <div className="note"><Icon n="info" size={14} />{x.note}</div>}
-                        {x.pending && !x.text && <div className="waiting"><div className="dots"><i /><i /><i /></div>{secs >= 3 && <span>Thinking… {secs}s</span>}{secs >= 8 && !/lite/i.test(prefs.aiModel) && <small>Slow? Tap the model name at the top and pick one with “Lite” in its name. It answers faster.</small>}</div>}
+                        {x.thinking && <details className="thought" open={x.pending && !x.text}><summary>{x.pending && !x.text ? <>Thinking… {secs}s</> : "Show how it thought"}</summary><Md text={x.thinking} /></details>}
+                        {x.pending && !x.text && !x.thinking && <div className="waiting"><div className="dots"><i /><i /><i /></div>{secs >= 3 && <span>Working… {secs}s</span>}{secs >= 30 && <small>Big models can take a while on hard questions. You can wait, or press Stop and try Fast mode or a “Lite” model.</small>}</div>}
                         {x.text && <Md text={x.text} />}
                         {x.error && (
                           <div className="errbox"><Icon n="alert" size={16} /><span>{typeof x.error === "string" ? x.error : x.error.message}</span>
