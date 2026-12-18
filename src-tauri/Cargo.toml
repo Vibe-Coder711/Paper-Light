@@ -1,6 +1,6 @@
 [package]
 name = "paperlight"
-version = "0.3.0"
+version = "0.3.3"
 description = "Paperlight - lightweight PDF reader"
 edition = "2021"
 rust-version = "1.85"
@@ -16,6 +16,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 pdfium-render = { version = "0.8", features = ["sync", "thread_safe", "image"] }

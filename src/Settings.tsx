@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { api, fmtSize, SHORTCUTS, shortcutOf, type Boot, type Prefs, type ScanProgress } from "./api";
 import { Dropdown, ShortcutRecorder, prettyCombo } from "./kit";
 import { AiError, listModels, pickDefault, type AiModel } from "./ai";
+import AiSetup from "./AiSetup";
 import { Icon } from "./ui";
 
 function Switch({ on, set, disabled }: { on: boolean; set: (v: boolean) => void; disabled?: boolean }) {
@@ -34,6 +35,7 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
   const [models, setModels] = useState<AiModel[]>([]);
   const [testing, setTesting] = useState(false);
   const [aiMsg, setAiMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [wizard, setWizard] = useState(false);
   useEffect(() => { if (prefs.aiKey) listModels(prefs.aiKey).then(setModels).catch(() => {}); /* eslint-disable-next-line */ }, []);
   const testKey = async () => {
     const k = keyDraft.trim();
@@ -109,7 +111,10 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
       </div>
 
       <div className="sect"><h3>AI assistant (Gemini)</h3>
-        <p className="hint">Ask questions about your PDF, get summaries, solve maths. It only runs when you ask. Get a free key at aistudio.google.com/apikey.</p>
+        <p className="hint">Ask questions about your PDF, get summaries, solve maths. It only runs when you ask.</p>
+        {!prefs.aiKey || wizard ? (
+          <AiSetup onSaved={(k, m) => { setWizard(true); up({ aiKey: k, aiModel: m }); setKeyDraft(k); }} onFinish={() => { localStorage.setItem("pl-ai-ack", "1"); setWizard(false); listModels(prefs.aiKey || keyDraft).then(setModels).catch(() => {}); }} />
+        ) : (<>
         <div className="set-row"><div className="l">API key<small>Saved only on this device.</small></div>
           <div className="keyrow">
             <input className="input" type={showKey ? "text" : "password"} placeholder="Paste your key (starts with AIza…)" value={keyDraft} autoComplete="off" spellCheck={false}
@@ -123,7 +128,8 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
           {models.length > 0
             ? <Dropdown align="end" value={prefs.aiModel} onChange={(v) => up({ aiModel: v })} options={models.map((m) => ({ value: m.id, label: m.name }))} />
             : <span className="hint">{prefs.aiModel || "Press “Test my key” to load the list."}</span>}</div>
-        <div className="set-row"><div className="l">Use the calculator for maths<small>More exact answers. If a model can’t, the app switches this off by itself.</small></div><Switch on={prefs.aiCode} set={(v) => up({ aiCode: v })} /></div>
+        <div className="set-row"><div className="l">Use the calculator for maths<small>More exact answers, but slower. Off = faster answers.</small></div><Switch on={prefs.aiCalc} set={(v) => up({ aiCalc: v })} /></div>
+        </>)}
       </div>
 
       {!boot.is_android && (

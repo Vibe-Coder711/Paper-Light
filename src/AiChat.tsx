@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, errText, type Prefs } from "./api";
-import { AiError, listModels, parseMd, pickDefault, streamChat, type Part, type Turn } from "./ai";
+import { AiError, listModels, type AiModel, parseMd, pickDefault, streamChat, type Part, type Turn } from "./ai";
 import type { Ctx } from "./ctx";
-import { LiquidTabs } from "./kit";
+import AiSetup from "./AiSetup";
+import { Dropdown, LiquidTabs } from "./kit";
 import { Icon, useMorph } from "./ui";
 
 type Scope = "page" | "selection" | "doc";
@@ -10,11 +11,11 @@ interface Msg { id: number; role: "user" | "ai"; text: string; label?: string; n
 export interface AiSel { text: string; page: number; k: number }
 
 const ACK = "pl-ai-ack";
-const QUICK: [string, string][] = [
+const QUICK: [string, string, boolean?][] = [
   ["Summarize", "Summarize this in simple words."],
   ["Key points", "List the key points as short bullets."],
   ["Explain simply", "Explain this in very simple words, as if I am new to the topic."],
-  ["Solve the maths", "Solve every maths problem here step by step, and double-check the answers."],
+  ["Solve the maths", "Solve every maths problem here step by step, and double-check the answers.", true],
 ];
 
 function Inline({ s }: { s: string }) {
@@ -34,9 +35,12 @@ function Md({ text }: { text: string }) {
   );
 }
 
-interface Props { ctx: Ctx; docName: string; prefs: Prefs; open: boolean; setOpen: (v: boolean) => void; sel: AiSel | null; onOpenSettings: () => void }
+interface Props { ctx: Ctx; docName: string; prefs: Prefs; open: boolean; setOpen: (v: boolean) => void; sel: AiSel | null; onOpenSettings: () => void; onPrefs: (p: Partial<Prefs>) => void }
 
-export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpenSettings }: Props) {
+export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpenSettings, onPrefs }: Props) {
+  const [justSetup, setJustSetup] = useState(false);
+  const [models, setModels] = useState<AiModel[]>([]);
+  const [secs, setSecs] = useState(0);
   const m = useMorph(open, 300);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -49,6 +53,12 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
   const inp = useRef<HTMLTextAreaElement>(null);
   const idc = useRef(1);
 
+  useEffect(() => { if (open && prefs.aiKey && models.length === 0) listModels(prefs.aiKey).then(setModels).catch(() => {}); /* eslint-disable-next-line */ }, [open, prefs.aiKey]);
+  useEffect(() => {
+    if (!busy) { setSecs(0); return; }
+    const t = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
   useEffect(() => { setMsgs([]); setScope("page"); abort.current?.abort(); }, [ctx.docId]);
   useEffect(() => { if (sel) { setScope("selection"); setTimeout(() => inp.current?.focus(), 350); } }, [sel?.k]);
   useEffect(() => { body.current?.scrollTo({ top: body.current.scrollHeight }); }, [msgs, status]);
@@ -72,15 +82,15 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
       }
       return { label: `Page ${ctx.page + 1}`, text: t, images: [] };
     }
-    const n = ctx.sizes.length, MAX = 300_000, parts: string[] = [];
+    const n = ctx.sizes.length, MAX = 120_000, parts: string[] = [];
     let chars = 0, last = -1, empty = 0;
     for (let s = 0; s < n && chars < MAX; s += 8) {
       if (signal.aborted) throw new DOMException("aborted", "AbortError");
       setStatus(`Reading pages ${s + 1}–${Math.min(n, s + 8)} of ${n}…`);
       const idx = Array.from({ length: Math.min(8, n - s) }, (_, k) => s + k);
-      const ds = await Promise.all(idx.map((p) => api.pageData(ctx.docId, p).catch(() => null)));
+      const ds = await Promise.all(idx.map((p) => api.pageText(ctx.docId, p).catch(() => "")));
       for (let k = 0; k < idx.length && chars < MAX; k++) {
-        const t = (ds[k]?.text ?? "").replace(/\r\n/g, "\n").trim();
+        const t = (ds[k] ?? "").replace(/\r\n/g, "\n").trim();
         if (t.length < 20) empty++;
         parts.push(`[Page ${idx[k] + 1}]\n${t}`);
         chars += t.length; last = idx[k];
@@ -90,7 +100,7 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
     return { label: last < n - 1 ? `Pages 1–${last + 1} of ${n}` : `Whole PDF (${n} pages)`, text: parts.join("\n\n"), images: [], note };
   };
 
-  const send = async (prompt: string) => {
+  const send = async (prompt: string, opts?: { deep?: boolean; calc?: boolean }) => {
     prompt = prompt.trim();
     if (!prompt || busy) return;
     const key = prefs.aiKey.trim();
@@ -100,26 +110,33 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
     const ac = new AbortController();
     abort.current = ac;
     let aiId = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
     try {
       const c = await buildContext(ac.signal);
       if (!c) return;
-      setStatus("");
+      const sent = c.text.length + prompt.length;
+      setStatus(c.images.length ? "Sent a picture of the page to Google. Waiting for the first words…" : `Sent ${sent.toLocaleString()} characters to Google. Waiting for the first words…`);
+      timer = setTimeout(() => { timedOut = true; ac.abort(); }, 75_000);
       let model = prefs.aiModel;
       if (!model) model = pickDefault(await listModels(key));
       if (!model) throw new AiError("model", "No usable model was found for this key.");
       const history: Turn[] = msgs.filter((x) => !x.error && !x.pending && x.text).slice(-8).map((x) => ({ role: x.role === "user" ? "user" : "model", parts: [{ text: x.text }] }));
       const cur: Part[] = [{ text: `PDF: "${docName}" — ${c.label}\n${c.text ? `"""\n${c.text}\n"""\n` : ""}\nUser: ${prompt}` }, ...c.images.map((data) => ({ inline_data: { mime_type: "image/jpeg", data } }))];
       aiId = addMsg({ role: "ai", text: "", pending: true, note: c.note });
-      let code = prefs.aiCode;
-      const run = () => streamChat({ key, model: model!, turns: [...history, { role: "user", parts: cur }], code, signal: ac.signal, onText: (t) => patch(aiId, (x) => ({ text: x.text + t })) });
+      let code = opts?.calc ?? prefs.aiCalc;
+      const fast = !(opts?.deep ?? prefs.aiDeep);
+      const run = () => streamChat({ key, model: model!, turns: [...history, { role: "user", parts: cur }], code, fast, signal: ac.signal, onText: (t) => { if (timer) { clearTimeout(timer); timer = undefined; setStatus(""); } patch(aiId, (x) => ({ text: x.text + t })); } });
       let res;
       try { res = await run(); } catch (e) { if (e instanceof AiError && e.kind === "tool" && code) { code = false; res = await run(); } else throw e; }
       patch(aiId, (x) => ({ pending: false, code: res.usedCode, text: x.text || "(The AI sent an empty answer. Try asking again.)" }));
     } catch (e) {
-      if ((e as Error)?.name === "AbortError") { if (aiId) patch(aiId, { pending: false, stopped: true }); else addMsg({ role: "ai", text: "Stopped.", stopped: true }); }
+      if (timedOut) { const msg = new AiError("other", "Google did not answer in time (over 75 seconds). Try “Page” or “Selection” instead of the whole PDF, or pick a “Lite” model at the top."); if (aiId) patch(aiId, { pending: false, error: msg }); else addMsg({ role: "ai", text: "", error: msg }); }
+      else if ((e as Error)?.name === "AbortError") { if (aiId) patch(aiId, { pending: false, stopped: true }); else addMsg({ role: "ai", text: "Stopped.", stopped: true }); }
       else if (aiId) patch(aiId, (x) => ({ pending: false, error: e instanceof AiError ? e : errText(e), text: x.text }));
       else addMsg({ role: "ai", text: "", error: e instanceof AiError ? e : errText(e) });
     } finally {
+      if (timer) clearTimeout(timer);
       setBusy(false); setStatus(""); abort.current = null;
     }
   };
@@ -131,23 +148,27 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
   return (
     <div className="ai-zone">
       <button className={"ai-fab glass" + (open ? " on" : "")} title="Ask AI about this PDF" onClick={() => setOpen(!open)}>
-        <Icon n="sparkles" size={18} /><span>Ask AI</span>
+        <Icon n="sparkles" size={16} /><span>AI</span>
       </button>
       {m.mounted && (
         <div className={"ai-win glass " + m.cls}>
           <header>
             <span className="ic"><Icon n="sparkles" size={18} /></span>
-            <div className="ttl"><h3>Ask AI</h3><small>{noKey ? "Not set up yet" : prefs.aiModel || "Gemini"}</small></div>
+            <div className="ttl"><h3>Ask AI</h3>
+              {noKey ? <small>Not set up yet</small> : models.length > 0
+                ? <Dropdown className="dd-mini" label="Choose the AI model" value={prefs.aiModel || models[0].id} onChange={(v) => onPrefs({ aiModel: v })}
+                    options={(models.some((m) => m.id === prefs.aiModel) || !prefs.aiModel ? models : [{ id: prefs.aiModel, name: prefs.aiModel }, ...models]).map((m) => ({ value: m.id, label: m.name }))} />
+                : <small>{prefs.aiModel || "Gemini"}</small>}
+            </div>
+            {!noKey && !justSetup && <button className={"chip-btn mini" + (prefs.aiDeep ? " on" : "")} title={prefs.aiDeep ? "Deep: thinks longer. Better for hard maths, but slower. Tap for Fast." : "Fast: thinks only a little. Tap for Deep (better for hard maths, slower)."} onClick={() => onPrefs({ aiDeep: !prefs.aiDeep })}><Icon n={prefs.aiDeep ? "brain" : "zap"} size={14} />{prefs.aiDeep ? "Deep" : "Fast"}</button>}
             {msgs.length > 0 && <button className="icon-btn tiny" title="Clear chat" onClick={() => { stop(); setMsgs([]); }}><Icon n="trash" size={16} /></button>}
             <button className="icon-btn tiny" title="Close" onClick={() => setOpen(false)}><Icon n="x" size={16} /></button>
           </header>
 
-          {noKey ? (
-            <div className="ai-setup">
-              <Icon n="key" size={28} />
-              <h4>Add your free Gemini key</h4>
-              <p>Get a free key at <b>aistudio.google.com/apikey</b>, then paste it in Settings → AI assistant.</p>
-              <button className="btn primary" onClick={() => { setOpen(false); onOpenSettings(); }}>Open Settings</button>
+          {noKey || justSetup ? (
+            <div className="ai-wiz">
+              <AiSetup onSaved={(k, m) => { setJustSetup(true); onPrefs({ aiKey: k, aiModel: m }); }}
+                onFinish={() => { localStorage.setItem(ACK, "1"); setAck(true); setJustSetup(false); setTimeout(() => inp.current?.focus(), 200); }} />
             </div>
           ) : !ack ? (
             <div className="ai-setup">
@@ -162,7 +183,7 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
                 {msgs.length === 0 && (
                   <div className="ai-empty">
                     <p>Ask about <b>{scope === "page" ? `page ${ctx.page + 1}` : scope === "selection" ? "your selected text" : "the whole PDF"}</b>. Pick what to send below.</p>
-                    <div className="ai-chips">{QUICK.map(([l, q]) => <button key={l} className="chip-btn" onClick={() => send(q)}>{l}</button>)}</div>
+                    <div className="ai-chips">{QUICK.map(([l, q, hard]) => <button key={l} className="chip-btn" onClick={() => send(q, hard ? { deep: true, calc: true } : undefined)}>{l}</button>)}</div>
                     {scope === "selection" && !sel?.text && <p className="hint">Select text on the page, then tap ✨ in the little bar.</p>}
                   </div>
                 )}
@@ -173,7 +194,7 @@ export default function AiChat({ ctx, docName, prefs, open, setOpen, sel, onOpen
                     ) : (
                       <>
                         {x.note && <div className="note"><Icon n="info" size={14} />{x.note}</div>}
-                        {x.pending && !x.text && <div className="dots"><i /><i /><i /></div>}
+                        {x.pending && !x.text && <div className="waiting"><div className="dots"><i /><i /><i /></div>{secs >= 3 && <span>Thinking… {secs}s</span>}{secs >= 8 && !/lite/i.test(prefs.aiModel) && <small>Slow? Tap the model name at the top and pick one with “Lite” in its name. It answers faster.</small>}</div>}
                         {x.text && <Md text={x.text} />}
                         {x.error && (
                           <div className="errbox"><Icon n="alert" size={16} /><span>{typeof x.error === "string" ? x.error : x.error.message}</span>

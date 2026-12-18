@@ -73,46 +73,61 @@ export const SYSTEM = [
   "Keep answers short unless the user asks for detail.",
 ].join(" ");
 
-export async function streamChat(o: { key: string; model: string; turns: Turn[]; code: boolean; signal?: AbortSignal; onText: (t: string) => void }): Promise<{ usedCode: boolean }> {
-  const body: Record<string, unknown> = {
-    system_instruction: { parts: [{ text: SYSTEM }] },
-    contents: o.turns,
-    generationConfig: { temperature: 0.3 },
-  };
-  if (o.code) body.tools = [{ code_execution: {} }];
-  let usedCode = false;
-  try {
-    const r = await fetch(`${BASE}/models/${encodeURIComponent(o.model)}:streamGenerateContent?alt=sse`, {
-      method: "POST", signal: o.signal,
-      headers: { "x-goog-api-key": o.key, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!r.ok) throw await toError(r);
-    const rd = r.body!.getReader();
-    const dec = new TextDecoder();
-    let buf = "";
-    const handle = (line: string) => {
-      if (!line.startsWith("data:")) return;
-      const raw = line.slice(5).trim();
-      if (!raw || raw === "[DONE]") return;
-      let j: any;
-      try { j = JSON.parse(raw); } catch { return; }
-      if (j.promptFeedback?.blockReason) throw new AiError("blocked", "Google blocked this request (" + String(j.promptFeedback.blockReason).toLowerCase() + "). Try rephrasing, or send a smaller part.");
-      for (const p of j.candidates?.[0]?.content?.parts ?? []) {
-        if (p.executableCode || p.codeExecutionResult) usedCode = true;
-        else if (typeof p.text === "string" && !p.thought) o.onText(p.text);
+const okThink: Record<string, number> = {}; // which "think less" setting worked for each model
+
+export async function streamChat(o: { key: string; model: string; turns: Turn[]; code: boolean; fast: boolean; signal?: AbortSignal; onText: (t: string) => void }): Promise<{ usedCode: boolean }> {
+  // "Fast" asks the model to think only a little. Different models use different settings, so try them in turn.
+  const variants: (Record<string, unknown> | null)[] = o.fast ? [{ thinkingLevel: "low" }, { thinkingBudget: 0 }, null] : [null];
+  const once = async (think: Record<string, unknown> | null) => {
+    const gen: Record<string, unknown> = { temperature: 0.3 };
+    if (think) gen.thinkingConfig = think;
+    const body: Record<string, unknown> = { system_instruction: { parts: [{ text: SYSTEM }] }, contents: o.turns, generationConfig: gen };
+    if (o.code) body.tools = [{ code_execution: {} }];
+    let usedCode = false;
+    try {
+      const r = await fetch(`${BASE}/models/${encodeURIComponent(o.model)}:streamGenerateContent?alt=sse`, {
+        method: "POST", signal: o.signal,
+        headers: { "x-goog-api-key": o.key, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) throw await toError(r);
+      const rd = r.body!.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      const handle = (line: string) => {
+        if (!line.startsWith("data:")) return;
+        const raw = line.slice(5).trim();
+        if (!raw || raw === "[DONE]") return;
+        let j: any;
+        try { j = JSON.parse(raw); } catch { return; }
+        if (j.promptFeedback?.blockReason) throw new AiError("blocked", "Google blocked this request (" + String(j.promptFeedback.blockReason).toLowerCase() + "). Try rephrasing, or send a smaller part.");
+        for (const p of j.candidates?.[0]?.content?.parts ?? []) {
+          if (p.executableCode || p.codeExecutionResult) usedCode = true;
+          else if (typeof p.text === "string" && !p.thought) o.onText(p.text);
+        }
+      };
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i: number;
+        while ((i = buf.indexOf("\n")) >= 0) { handle(buf.slice(0, i).replace(/\r$/, "")); buf = buf.slice(i + 1); }
       }
-    };
-    for (;;) {
-      const { value, done } = await rd.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let i: number;
-      while ((i = buf.indexOf("\n")) >= 0) { handle(buf.slice(0, i).replace(/\r$/, "")); buf = buf.slice(i + 1); }
+      if (buf.trim()) handle(buf.trim());
+    } catch (e) { throw net(e); }
+    return { usedCode };
+  };
+  for (let vi = o.fast ? okThink[o.model] ?? 0 : 0; vi < variants.length; vi++) {
+    try {
+      const res = await once(variants[vi]);
+      if (o.fast) okThink[o.model] = vi;
+      return res;
+    } catch (e) {
+      if (e instanceof AiError && e.status === 400 && e.kind === "other" && /think/i.test(e.message) && vi < variants.length - 1) continue;
+      throw e;
     }
-    if (buf.trim()) handle(buf.trim());
-  } catch (e) { throw net(e); }
-  return { usedCode };
+  }
+  throw new AiError("other", "Something went wrong.");
 }
 
 /** Tiny, safe markdown: **bold**, `code`, # headings, - lists, 1. lists. */

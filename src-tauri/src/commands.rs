@@ -244,6 +244,11 @@ pub async fn page_image_b64(st: St<'_>, id: u64, page: u16, width: i32) -> Res<S
 }
 
 #[tauri::command]
+pub async fn page_text(st: St<'_>, id: u64, page: u16) -> Res<String> {
+    st.eng()?.page_text(id, page)
+}
+
+#[tauri::command]
 pub async fn page_data(st: St<'_>, id: u64, page: u16) -> Res<PageData> {
     st.eng()?.page_data(id, page)
 }
