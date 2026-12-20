@@ -110,7 +110,7 @@ fn handle_image(st: &AppState, path: &str) -> Response<Vec<u8>> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init());
     #[cfg(desktop)]
     let builder = builder
         .plugin(tauri_plugin_window_state::Builder::default().build())
@@ -239,6 +239,8 @@ pub fn run() {
             commands::close_pdf,
             commands::save_now,
             commands::page_data,
+            commands::page_text,
+            commands::page_image_b64,
             commands::doc_info,
             commands::search_doc,
             commands::add_annot,

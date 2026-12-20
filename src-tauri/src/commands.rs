@@ -237,6 +237,18 @@ pub async fn save_now(app: AppHandle, st: St<'_>, id: u64) -> Res<()> {
 }
 
 #[tauri::command]
+pub async fn page_image_b64(st: St<'_>, id: u64, page: u16, width: i32) -> Res<String> {
+    use base64::Engine as _;
+    let bytes = st.eng()?.render_jpeg(id, page, width)?;
+    Ok(base64::engine::general_purpose::STANDARD.encode(bytes))
+}
+
+#[tauri::command]
+pub async fn page_text(st: St<'_>, id: u64, page: u16) -> Res<String> {
+    st.eng()?.page_text(id, page)
+}
+
+#[tauri::command]
 pub async fn page_data(st: St<'_>, id: u64, page: u16) -> Res<PageData> {
     st.eng()?.page_data(id, page)
 }

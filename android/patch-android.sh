@@ -31,6 +31,9 @@ ACT=$(find $GEN/src/main/java -name MainActivity.kt | head -1)
 PKG=$(grep -m1 '^package ' "$ACT" | awk '{print $2}')
 sed "s/__PKG__/$PKG/" android/MainActivity.kt.tpl > "$ACT"
 
+# same app icon as Windows (replaces the default Tauri logo)
+cp -r src-tauri/icons/android/. $GEN/src/main/res/
+
 mkdir -p $GEN/src/main/jniLibs/arm64-v8a
 curl -fsSL -o pdfium-android.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8165/pdfium-android-arm64.tgz"
 mkdir -p pdfium-android && tar -xzf pdfium-android.tgz -C pdfium-android

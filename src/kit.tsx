@@ -77,7 +77,7 @@ export function Dropdown<T extends string>({ value, options, onChange, label, cl
 
   const place = () => {
     const r = btn.current!.getBoundingClientRect();
-    const h = options.length * 38 + 12;
+    const h = Math.min(options.length * 38 + 12, 340);
     const up = window.innerHeight - r.bottom < h + 12 && r.top > h;
     const w = Math.max(r.width, 170);
     let left = align === "end" ? r.right - w : r.left;

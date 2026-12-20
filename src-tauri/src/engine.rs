@@ -270,6 +270,14 @@ impl Engine {
         Ok(PageData { origin: [ox, oy], size: [size.width().value, size.height().value], rotation: rotation_of(&p), text, boxes })
     }
 
+    /// Just the text of a page (much faster than page_data, which also measures every letter).
+    pub fn page_text(&self, id: u64, page: u16) -> Result<String, String> {
+        let d = self.get(id)?;
+        let doc = d.lock();
+        let p = doc.pdf.pages().get(page).map_err(e)?;
+        Ok(p.text().map(|t| t.all()).unwrap_or_default())
+    }
+
     pub fn doc_info(&self, id: u64) -> Result<DocInfo, String> {
         let d = self.get(id)?;
         let doc = d.lock();

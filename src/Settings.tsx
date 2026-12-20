@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, fmtSize, SHORTCUTS, shortcutOf, type Boot, type Prefs, type ScanProgress } from "./api";
 import { Dropdown, ShortcutRecorder, prettyCombo } from "./kit";
+import { AiError, listModels, pickDefault, type AiModel } from "./ai";
+import AiSetup from "./AiSetup";
 import { Icon } from "./ui";
 
 function Switch({ on, set, disabled }: { on: boolean; set: (v: boolean) => void; disabled?: boolean }) {
@@ -26,6 +28,31 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
   const loadCache = () => api.cacheInfo().then(setCache).catch(() => {});
   useEffect(() => { loadCache(); api.listDrives().then(setDrives).catch(() => {}); }, []);
   const up = (patch: Partial<Prefs>) => setPrefs({ ...prefs, ...patch });
+
+  // AI assistant (Gemini)
+  const [keyDraft, setKeyDraft] = useState(prefs.aiKey);
+  const [showKey, setShowKey] = useState(false);
+  const [models, setModels] = useState<AiModel[]>([]);
+  const [testing, setTesting] = useState(false);
+  const [aiMsg, setAiMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [wizard, setWizard] = useState(false);
+  useEffect(() => { if (prefs.aiKey) listModels(prefs.aiKey).then(setModels).catch(() => {}); /* eslint-disable-next-line */ }, []);
+  const testKey = async () => {
+    const k = keyDraft.trim();
+    if (!k) return;
+    setTesting(true); setAiMsg(null);
+    try {
+      const ms = await listModels(k);
+      if (!ms.length) throw new AiError("model", "The key works, but no chat models were found for it.");
+      setModels(ms);
+      const model = ms.some((m) => m.id === prefs.aiModel) ? prefs.aiModel : pickDefault(ms);
+      up({ aiKey: k, aiModel: model });
+      setAiMsg({ ok: true, text: `Key works and is saved. ${ms.length} models found. Using ${model}.` });
+    } catch (e) {
+      setAiMsg({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    } finally { setTesting(false); }
+  };
+  const removeKey = () => { up({ aiKey: "", aiModel: "" }); setKeyDraft(""); setModels([]); setAiMsg(null); };
 
   const addFolder = async (kind: "include" | "exclude") => {
     const p = await open({ directory: true, multiple: false });
@@ -81,6 +108,28 @@ export default function Settings({ boot, prefs, setPrefs, include, exclude, relo
             <input key={i} type="color" value={c} onChange={(e) => up({ colors: prefs.colors.map((x, j) => (j === i ? e.target.value : x)) })} style={{ width: 34, height: 28, border: 0, background: "none", padding: 0 }} />))}</div></div>
         <div className="set-row"><div className="l">Pen thickness ({prefs.penWidth})</div>
           <input type="range" min={1} max={14} step={0.5} value={prefs.penWidth} onChange={(e) => up({ penWidth: +e.target.value })} /></div>
+      </div>
+
+      <div className="sect"><h3>AI assistant (Gemini)</h3>
+        <p className="hint">Ask questions about your PDF, get summaries, solve maths. It only runs when you ask.</p>
+        {!prefs.aiKey || wizard ? (
+          <AiSetup onSaved={(k, m) => { setWizard(true); up({ aiKey: k, aiModel: m }); setKeyDraft(k); }} onFinish={() => { localStorage.setItem("pl-ai-ack", "1"); setWizard(false); listModels(prefs.aiKey || keyDraft).then(setModels).catch(() => {}); }} />
+        ) : (<>
+        <div className="set-row"><div className="l">API key<small>Saved only on this device.</small></div>
+          <div className="keyrow">
+            <input className="input" type={showKey ? "text" : "password"} placeholder="Paste your key (starts with AIza…)" value={keyDraft} autoComplete="off" spellCheck={false}
+              onChange={(e) => { setKeyDraft(e.target.value); setAiMsg(null); }} onKeyDown={(e) => e.key === "Enter" && testKey()} />
+            <button className="icon-btn" title={showKey ? "Hide key" : "Show key"} onClick={() => setShowKey(!showKey)}><Icon n={showKey ? "eyeOff" : "eye"} /></button>
+          </div></div>
+        <div className="set-row"><div className="l">{aiMsg ? <span className={aiMsg.ok ? "ok-txt" : "err-txt"}>{aiMsg.text}</span> : prefs.aiKey ? "A key is saved." : "No key yet."}</div>
+          {prefs.aiKey && <button className="btn small" onClick={removeKey}>Remove key</button>}
+          <button className="btn primary small" disabled={testing || !keyDraft.trim()} onClick={testKey}>{testing ? "Testing…" : "Test my key"}</button></div>
+        <div className="set-row"><div className="l">Model<small>“Flash” models are fast and have bigger free limits. “Pro” can be better at hard maths but may not be free.</small></div>
+          {models.length > 0
+            ? <Dropdown align="end" value={prefs.aiModel} onChange={(v) => up({ aiModel: v })} options={models.map((m) => ({ value: m.id, label: m.name }))} />
+            : <span className="hint">{prefs.aiModel || "Press “Test my key” to load the list."}</span>}</div>
+        <div className="set-row"><div className="l">Use the calculator for maths<small>More exact answers, but slower. Off = faster answers.</small></div><Switch on={prefs.aiCalc} set={(v) => up({ aiCalc: v })} /></div>
+        </>)}
       </div>
 
       {!boot.is_android && (

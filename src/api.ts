@@ -67,6 +67,8 @@ export const api = {
   closePdf: (id: number) => invoke<void>("close_pdf", { id }),
   saveNow: (id: number) => invoke<void>("save_now", { id }),
   pageData: (id: number, page: number) => invoke<PageData>("page_data", { id, page }),
+  pageText: (id: number, page: number) => invoke<string>("page_text", { id, page }),
+  pageImageB64: (id: number, page: number, width: number) => invoke<string>("page_image_b64", { id, page, width }),
   docInfo: (id: number) => invoke<DocInfo>("doc_info", { id }),
   searchDoc: (id: number, query: string, matchCase: boolean) => invoke<SearchHit[]>("search_doc", { id, query, matchCase }),
   addAnnot: (id: number, page: number, spec: AnnotSpec) => invoke<Hist>("add_annot", { id, page, spec }),
@@ -107,6 +109,16 @@ const hexToRgbRaw = (h: string): [number, number, number] => {
   const v = h.replace("#", "");
   return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
 };
+/** Opens a web page in the real browser (works on Windows and Android). */
+export async function openLink(url: string) {
+  try {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    await openUrl(url);
+  } catch {
+    window.open(url, "_blank");
+  }
+}
+
 export const hexToRgb = (h: string): [number, number, number] => {
   const v = h.replace("#", "");
   return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
@@ -128,11 +140,15 @@ export interface Prefs {
   scanAsked: boolean;
   sidebarCollapsed: boolean;
   shortcuts: Record<string, string>;
+  aiKey: string;
+  aiModel: string;
+  aiCalc: boolean;
+  aiDeep: boolean;
 }
 export const DEFAULT_PREFS: Prefs = {
   theme: "system", defaultMode: "continuous", defaultZoom: "fitWidth", bookRtl: false, bookGap: 0, thumbSize: 180,
   backgroundScan: true, fullText: false, colors: ["#FFD60A", "#30D158", "#0A84FF", "#FF453A", "#BF5AF2"], penWidth: 3,
-  reduceGlass: false, libraryLayout: "grid", scanAsked: false, sidebarCollapsed: false, shortcuts: {},
+  reduceGlass: false, libraryLayout: "grid", scanAsked: false, sidebarCollapsed: false, shortcuts: {}, aiKey: "", aiModel: "", aiCalc: false, aiDeep: false,
 };
 
 /** Shortcuts you can change in Settings. */
