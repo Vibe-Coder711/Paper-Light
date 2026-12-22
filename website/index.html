@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paperlight — Lightweight PDF reader for Windows and Android</title>
+<meta name="description" content="Paperlight is a fast, lightweight PDF reader for Windows and Android. Highlight, star, search and read in four modes. No account needed. Free download.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paperlight — Lightweight PDF reader">
+<meta property="og:description" content="Fast native PDF reader for Windows and Android. Highlight, star, search, read like a book.">
+<link rel="canonical" href="https://vibe-coder711.github.io/Paper-Light/">
+<meta property="og:url" content="https://vibe-coder711.github.io/Paper-Light/">
+<meta property="og:image" content="https://vibe-coder711.github.io/Paper-Light/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="config.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <button class="nav-menu" id="menu-open" aria-haspopup="dialog" aria-controls="menu">
+    <svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-menu"/></svg><span>Menu</span>
+  </button>
+  <a class="nav-logo" href="#top" aria-label="Paperlight home"><img src="assets/img/icon.png" width="40" height="40" alt="Paperlight"></a>
+  <div class="nav-right">
+    <a class="btn btn-ghost btn-s nav-dl" href="#download">Download</a>
+    <a class="nav-gh" id="gh-link" href="https://github.com/" aria-label="Paperlight on GitHub"><svg class="ic fill" width="22" height="22"><use href="assets/icons.svg#i-github"/></svg></a>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <button class="menu-close" id="menu-close"><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-x"/></svg><span>Close</span></button>
+  <nav class="menu-links">
+    <a href="#features">Features</a>
+    <a href="#tour">Tour</a>
+    <a href="#compatibility">Compatibility</a>
+    <a href="#install">Install</a>
+    <a href="#download">Download</a>
+    <a href="#faq">FAQ</a>
+    <a href="#" data-gh>GitHub</a>
+  </nav>
+</div>
+
+<!-- section rail (page outline) -->
+<nav class="rail" id="rail" aria-label="Page sections">
+  <a href="#top" data-s="top"><i></i><span>Top</span></a>
+  <a href="#features" data-s="features"><i></i><span>Features</span></a>
+  <a href="#tour" data-s="tour"><i></i><span>Tour</span></a>
+  <a href="#compatibility" data-s="compatibility"><i></i><span>Compatibility</span></a>
+  <a href="#install" data-s="install"><i></i><span>Install</span></a>
+  <a href="#download" data-s="download"><i></i><span>Download</span></a>
+  <a href="#faq" data-s="faq"><i></i><span>FAQ</span></a>
+</nav>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" data-section="top">
+  <div class="hero-visual" data-paused="false">
+    <img class="hero-fallback" src="assets/img/hero-fallback.webp" alt="" width="1600" height="1000">
+    <canvas id="hero-canvas" data-laptop="assets/img/reader.webp" data-phone="assets/img/android-reader.webp" data-pages="assets/img/page-a.webp,assets/img/page-b.webp,assets/img/page-c.webp" aria-hidden="true"></canvas>
+  </div>
+  <div class="hero-copy">
+    <a class="pill" href="#download"><span class="dot"></span><span id="hero-pill">Latest release</span><svg class="ic" width="16" height="16"><use href="assets/icons.svg#i-arrow-right"/></svg></a>
+    <h1>Paperlight</h1>
+    <p class="hero-sub">PDFs, without the weight.<br>A fast, native reader for Windows and Android.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold btn-l" id="hero-dl" href="#download"><svg class="ic" width="20" height="20"><use href="assets/icons.svg#i-download"/></svg><span>Download for Windows</span></a>
+      <a class="btn btn-ghost" href="#features">See what it does</a>
+    </div>
+    <p class="hero-meta"><span>Windows 10 / 11</span><span>Android 10+</span><span id="hero-ver">Free download</span></p>
+  </div>
+  <div class="hero-controls">
+    <button class="hex-btn" id="hex-pause" aria-label="Pause animation" aria-pressed="false">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <svg class="ic ic-pause" width="18" height="18"><use href="assets/icons.svg#i-pause"/></svg>
+      <svg class="ic ic-play" width="18" height="18"><use href="assets/icons.svg#i-play"/></svg>
+    </button>
+  </div>
+  <div class="hero-bar" aria-hidden="true"><i id="hero-progress"></i></div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats" aria-label="Paperlight at a glance">
+  <div class="stat"><b class="roll" data-to="2">2</b><span>Platforms</span></div>
+  <div class="stat"><b class="roll" data-to="4">4</b><span>Reading modes</span></div>
+  <div class="stat"><b class="roll" data-to="8">8</b><span>Markup tools</span></div>
+  <div class="stat"><b class="roll" data-to="0">0</b><span>Accounts needed</span></div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="sec" id="features" data-section="features">
+  <div class="wrap">
+    <p class="eyebrow">What it does</p>
+    <h2>Built to open fast<br>and stay out of your way</h2>
+    <div class="grid3">
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-zap"/></svg></span><h3>Instant rendering</h3><p>Powered by PDFium, the same engine behind Chrome's PDF viewer. Pages appear as you scroll and stay sharp at any zoom.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-library"/></svg></span><h3>Smart library</h3><p>Finds your PDFs for you. Recent files, favorites, continue reading, bookmarks and folders, all with live cover thumbnails.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-highlighter"/></svg></span><h3>Mark it up</h3><p>Highlight, underline, strike through, add sticky notes, draw with the pen, boxes and circles. Everything is saved inside the PDF.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-star"/></svg></span><h3>Star list per PDF</h3><p>Star any line like a flag. Every document keeps its own short star list. Tap a star to jump straight back to that spot.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-book-open"/></svg></span><h3>Four reading modes</h3><p>Continuous scroll, single page, a book you can turn by dragging the page edge, and a thumbnail grid for quick jumps.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-search"/></svg></span><h3>Search inside</h3><p>Find any word in the open PDF and move between matches. Press <kbd>Ctrl</kbd> <kbd>F</kbd> on Windows.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-shield-check"/></svg></span><h3>Never lose work</h3><p>Changes are written to disk right away and journaled. After a crash, Paperlight offers to recover your annotations.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-sliders"/></svg></span><h3>Yours to tune</h3><p>Light and dark themes, fit width, fit page or actual size, distraction-free reading, and remappable keyboard shortcuts.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-lock"/></svg></span><h3>Print and protect</h3><p>Opens password-protected PDFs and prints straight from the reader. Your files stay on your device.</p></article>
+    </div>
+    <div class="split">
+      <div class="panel"><h3><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-monitor"/></svg>On Windows</h3>
+        <ul class="ticks">
+          <li>Opens PDFs from Explorer ("Open with"), with tabs for several files</li>
+          <li>Drag and drop a PDF onto the window</li>
+          <li>Full screen with <kbd>F11</kbd>, remappable shortcuts</li>
+          <li>Per-user installer (no admin needed) or MSI for managed PCs</li>
+        </ul></div>
+      <div class="panel"><h3><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-smartphone"/></svg>On Android</h3>
+        <ul class="ticks">
+          <li>Scans your phone storage and builds your library</li>
+          <li>Touch selection: press and hold, then drag</li>
+          <li>Full-width drawer menu, thumb-sized controls</li>
+          <li>Same annotations and star lists as the desktop</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOUR ============ -->
+<section class="sec sec-alt" id="tour" data-section="tour">
+  <div class="wrap">
+    <p class="eyebrow">Take the tour</p>
+    <h2>See it in action</h2>
+    <div class="tabs" data-tabs id="tour-tabs">
+      <div class="tablist" role="tablist" aria-label="Screens">
+        <i class="lt-ind"></i>
+        <button role="tab" aria-selected="true" data-panel="t-library">Library</button>
+        <button role="tab" data-panel="t-reader">Reader</button>
+        <button role="tab" data-panel="t-stars">Stars</button>
+        <button role="tab" data-panel="t-book">Book</button>
+        <button role="tab" data-panel="t-grid">Grid</button>
+        <button role="tab" data-panel="t-keys">Shortcuts</button>
+      </div>
+      <div class="tabpanels">
+        <figure role="tabpanel" id="t-library"><div class="shot"><img src="assets/img/library.webp" width="1920" height="1200" alt="Paperlight library with cover thumbnails"></div><figcaption><b>Your library, ready.</b> Covers, progress bars, favorites and sorting. Switch between grid and list.</figcaption></figure>
+        <figure role="tabpanel" id="t-reader" hidden><div class="shot"><img src="assets/img/reader.webp" width="1920" height="1200" alt="Reader with highlights, an underline and starred lines" loading="lazy"><span class="hint">Soft highlights, underline and gold star marks</span></div><figcaption><b>Mark up in one tap.</b> Select text, then highlight, underline, strike through or star it. Pen, shapes and notes live in the toolbar.</figcaption></figure>
+        <figure role="tabpanel" id="t-stars" hidden><div class="shot"><img src="assets/img/stars.webp" width="1920" height="1200" alt="The star list for one PDF" loading="lazy"></div><figcaption><b>A star list for every PDF.</b> Open it from the star button. Tap an entry to jump to that line, or remove it.</figcaption></figure>
+        <figure role="tabpanel" id="t-book" hidden><div class="shot"><img src="assets/img/book-turn.webp" width="1920" height="1200" alt="Book mode in the middle of a page turn" loading="lazy"></div><figcaption><b>Turn pages like a book.</b> Drag a page edge or tap it. The page follows your finger, with shading and a shadow.</figcaption></figure>
+        <figure role="tabpanel" id="t-grid" hidden><div class="shot"><img src="assets/img/grid.webp" width="1920" height="1200" alt="Thumbnail grid of every page" loading="lazy"></div><figcaption><b>Every page at a glance.</b> The grid view makes long documents easy to scan and jump around.</figcaption></figure>
+        <figure role="tabpanel" id="t-keys" hidden><div class="shot"><img src="assets/img/shortcuts.webp" width="1920" height="1200" alt="Keyboard shortcut settings with a recorder" loading="lazy"></div><figcaption><b>Your keys, your way.</b> Click a shortcut, press the new keys. Conflicts are caught for you. (Windows)</figcaption></figure>
+      </div>
+    </div>
+
+    <h3 class="sub">And in your pocket</h3>
+    <div class="phones">
+      <figure><div class="phone"><img src="assets/img/android-library.webp" width="1170" height="2532" alt="Android library screen" loading="lazy"></div><figcaption>Library</figcaption></figure>
+      <figure><div class="phone"><img src="assets/img/android-drawer.webp" width="1170" height="2532" alt="Android menu with names" loading="lazy"></div><figcaption>Menu</figcaption></figure>
+      <figure><div class="phone"><img src="assets/img/android-reader.webp" width="1170" height="2532" alt="Android reader with toolbar open" loading="lazy"></div><figcaption>Reader</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPATIBILITY ============ -->
+<section class="sec" id="compatibility" data-section="compatibility">
+  <div class="wrap">
+    <p class="eyebrow">Compatibility</p>
+    <h2>Runs where you read</h2>
+    <div class="split">
+      <div class="panel big">
+        <h3><svg class="ic" width="24" height="24"><use href="assets/icons.svg#i-monitor"/></svg>Windows</h3>
+        <dl class="specs">
+          <div><dt>System</dt><dd>Windows 10 or Windows 11</dd></div>
+          <div><dt>Architecture</dt><dd>64-bit (x64)</dd></div>
+          <div><dt>Installers</dt><dd>.exe setup (per user) and .msi (per machine)</dd></div>
+          <div><dt>Needs</dt><dd>Microsoft WebView2 (the .exe installs it if missing)</dd></div>
+          <div><dt>Disk space</dt><dd>Installer size: <span data-size="exe">shown in Download</span></dd></div>
+          <div><dt>Files</dt><dd>Reads PDF. Annotations are saved into the PDF itself</dd></div>
+        </dl>
+      </div>
+      <div class="panel big">
+        <h3><svg class="ic" width="24" height="24"><use href="assets/icons.svg#i-smartphone"/></svg>Android</h3>
+        <dl class="specs">
+          <div><dt>System</dt><dd>Android 10 (API 29) or newer</dd></div>
+          <div><dt>Architecture</dt><dd>64-bit ARM (arm64-v8a), nearly every phone made since 2017</dd></div>
+          <div><dt>Package</dt><dd>.apk, installed directly (not on Google Play)</dd></div>
+          <div><dt>Permission</dt><dd>File access, so it can find your PDFs</dd></div>
+          <div><dt>Download size</dt><dd><span data-size="apk">Shown in Download</span></dd></div>
+          <div><dt>Updates</dt><dd>Install the new .apk over the old one. Your data stays</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="note"><svg class="ic" width="18" height="18"><use href="assets/icons.svg#i-info"/></svg>Not available yet: macOS, Linux, iOS, 32-bit Windows, 32-bit-only Android phones. Opening a PDF from another Android app ("Open with") is not supported yet. Use the library instead.</p>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="sec sec-alt" id="install" data-section="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Up and running<br>in a minute</h2>
+    <div class="tabs" data-tabs>
+      <div class="tablist" role="tablist" aria-label="Install guide">
+        <i class="lt-ind"></i>
+        <button role="tab" aria-selected="true" data-panel="g-exe">Windows .exe</button>
+        <button role="tab" data-panel="g-msi">Windows .msi</button>
+        <button role="tab" data-panel="g-apk">Android</button>
+      </div>
+      <div class="tabpanels">
+        <div role="tabpanel" id="g-exe">
+          <ol class="steps">
+            <li><b>Download the setup file.</b> Use the Download section below. It is a single <code>.exe</code> file.</li>
+            <li><b>Double-click it.</b> If Windows says <em>"Windows protected your PC"</em>, click <b>More info</b>, then <b>Run anyway</b>. This appears because the app is not code-signed yet.</li>
+            <li><b>Follow the installer.</b> It installs for your user only, so no administrator rights are needed.</li>
+            <li><b>Open Paperlight.</b> Find it in the Start menu. To make it your PDF app: right-click a PDF, <b>Open with</b>, <b>Choose another app</b>, pick Paperlight, tick <b>Always</b>.</li>
+          </ol>
+        </div>
+        <div role="tabpanel" id="g-msi" hidden>
+          <ol class="steps">
+            <li><b>Download the .msi file.</b> It is meant for IT teams and shared PCs. It installs for all users and needs administrator rights.</li>
+            <li><b>Double-click to install</b>, or deploy silently from an elevated terminal:
+              <div class="code"><code id="cmd-msi">msiexec /i Paperlight-Windows.msi /qn</code><button class="copy" data-copy-from="cmd-msi"><svg class="ic" width="16" height="16"><use href="assets/icons.svg#i-copy"/></svg><span>Copy</span></button></div></li>
+            <li><b>Windows 10 without WebView2?</b> Use the .exe installer instead. It fetches the missing component for you.</li>
+            <li><b>Remove it any time</b> from <b>Settings → Apps → Installed apps</b>.</li>
+          </ol>
+        </div>
+        <div role="tabpanel" id="g-apk" hidden>
+          <ol class="steps">
+            <li><b>Download the .apk on your phone.</b> Open the Download section on your phone and tap the Android button.</li>
+            <li><b>Tap the downloaded file.</b> If Android asks, allow your browser to <b>Install unknown apps</b>. This is a one-time switch.</li>
+            <li><b>If Play Protect warns you,</b> tap <b>More details</b>, then <b>Install anyway</b>. The app is not on Google Play, so Google has not scanned it.</li>
+            <li><b>Open Paperlight and allow file access</b> when asked. Choose <b>Phone storage</b> to scan. Your PDFs appear in the library.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="verify">
+      <h3><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-shield-check"/></svg>Check your download (optional)</h3>
+      <p>Every release includes a <a data-dl="sums" href="#">SHA256SUMS.txt</a> file. On Windows, compare it with:</p>
+      <div class="code"><code id="cmd-hash">Get-FileHash .\Paperlight-Windows-Setup.exe -Algorithm SHA256</code><button class="copy" data-copy-from="cmd-hash"><svg class="ic" width="16" height="16"><use href="assets/icons.svg#i-copy"/></svg><span>Copy</span></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="sec" id="download" data-section="download">
+  <div class="wrap">
+    <p class="eyebrow">Download</p>
+    <h2>Get Paperlight</h2>
+    <p class="lead" id="dl-lead">Latest version: <b data-version>…</b> <span class="mut" data-date></span></p>
+    <div class="tabs" data-tabs id="dl-tabs">
+      <div class="tablist" role="tablist" aria-label="Platform">
+        <i class="lt-ind"></i>
+        <button role="tab" aria-selected="true" data-panel="d-win"><svg class="ic" width="18" height="18"><use href="assets/icons.svg#i-monitor"/></svg>Windows</button>
+        <button role="tab" data-panel="d-and"><svg class="ic" width="18" height="18"><use href="assets/icons.svg#i-smartphone"/></svg>Android</button>
+      </div>
+      <div class="tabpanels">
+        <div role="tabpanel" id="d-win" class="dl-grid">
+          <div class="dl-card">
+            <span class="badge">Recommended</span>
+            <h3>Setup (.exe)</h3>
+            <p>Installs for you only. No admin rights. Installs WebView2 if it is missing.</p>
+            <ul class="meta"><li>Windows 10 / 11, 64-bit</li><li data-size="exe">—</li></ul>
+            <a class="btn btn-gold btn-l" data-dl="exe" href="#"><svg class="ic" width="20" height="20"><use href="assets/icons.svg#i-download"/></svg><span>Download .exe</span></a>
+          </div>
+          <div class="dl-card">
+            <h3>Installer (.msi)</h3>
+            <p>For IT teams and shared computers. Installs for all users and supports silent deployment.</p>
+            <ul class="meta"><li>Windows 10 / 11, 64-bit</li><li data-size="msi">—</li></ul>
+            <a class="btn btn-ghost btn-l" data-dl="msi" href="#"><svg class="ic" width="20" height="20"><use href="assets/icons.svg#i-download"/></svg><span>Download .msi</span></a>
+          </div>
+        </div>
+        <div role="tabpanel" id="d-and" class="dl-grid" hidden>
+          <div class="dl-card">
+            <span class="badge">Android 10+</span>
+            <h3>Android app (.apk)</h3>
+            <p>Installs directly on your phone. Update by installing the next version over it.</p>
+            <ul class="meta"><li>Android 10 or newer, 64-bit ARM</li><li data-size="apk">—</li></ul>
+            <a class="btn btn-gold btn-l" data-dl="apk" href="#"><svg class="ic" width="20" height="20"><use href="assets/icons.svg#i-download"/></svg><span>Download .apk</span></a>
+          </div>
+          <div class="dl-card plain">
+            <h3>On your computer?</h3>
+            <p>Open this page on your phone to download the app straight to it. You can also send yourself the link.</p>
+            <div class="code"><code id="cmd-link">Paperlight-Android.apk</code><button class="copy" data-copy-link><svg class="ic" width="16" height="16"><use href="assets/icons.svg#i-copy"/></svg><span>Copy link</span></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><svg class="ic" width="18" height="18"><use href="assets/icons.svg#i-hard-drive"/></svg>Direct downloads from GitHub Releases. <a data-dl="sums" href="#">Checksums</a> · <a data-releases href="#">All versions</a> · <a data-issues href="#">Report a problem</a></p>
+  </div>
+</section>
+
+<!-- ============ WHAT'S NEW ============ -->
+<section class="sec sec-alt" id="new" data-section="new">
+  <div class="wrap">
+    <p class="eyebrow">What's new</p>
+    <h2>Recent highlights</h2>
+    <ol class="timeline">
+      <li><span class="ver">0.3</span><div><h3>Polish and fixes</h3><p>Android app icon now matches Windows. "Move to Recycle Bin" fixed on Windows. Smaller, tidier floating buttons in the reader.</p></div></li>
+      <li><span class="ver">0.2.1</span><div><h3>New look</h3><p>Hairline icons everywhere. Liquid tabs, dropdown menus, a shortcut recorder and a full-width Android drawer menu with names.</p></div></li>
+      <li><span class="ver">0.2</span><div><h3>Stars, softer highlights, book mode</h3><p>A star list for every PDF. Lighter highlighter colors. A smooth, draggable page turn. The first Android app.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq" data-section="faq">
+  <div class="wrap narrow">
+    <p class="eyebrow">Questions</p>
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details name="faq" open><summary>Does Paperlight need an internet connection?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>No. Reading, searching and annotating all work offline, and your files never leave your device.</p></div></details>
+      <details name="faq"><summary>Do I need an account?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>No. There is nothing to sign up for. Download, install, read.</p></div></details>
+      <details name="faq"><summary>Where are my highlights and notes saved?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Inside the PDF file itself, as standard annotations. They show up in other PDF readers too. Star lists are built from the starred marks in each PDF, so they travel with the file.</p></div></details>
+      <details name="faq"><summary>Why does Windows say "Windows protected your PC"?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>SmartScreen warns about apps that are new or not code-signed, and Paperlight is not signed yet. Click <b>More info</b>, then <b>Run anyway</b>. You can compare your download with the published SHA-256 checksum to be sure it is untouched.</p></div></details>
+      <details name="faq"><summary>Why does Android warn me before installing?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>The app is installed from a file, not from Google Play. Allow your browser to install unknown apps, and if Play Protect asks, choose <b>Install anyway</b>.</p></div></details>
+      <details name="faq"><summary>How do I update?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Download the new version and install it over the old one, on Windows and Android. Your library, settings and annotations stay.</p></div></details>
+      <details name="faq"><summary>Will it work on my phone?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>If it runs Android 10 or newer and has a 64-bit ARM processor, yes. That covers nearly every phone released in the last several years.</p></div></details>
+      <details name="faq"><summary>Why does it ask for "All files access" on Android?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>To find PDFs wherever they are on your phone and to save annotations back into them. It only reads PDF files it finds in your chosen locations.</p></div></details>
+      <details name="faq"><summary>Is there a Mac, Linux or iPhone version?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Not yet. Today Paperlight is for Windows 10/11 (64-bit) and Android 10+.</p></div></details>
+      <details name="faq"><summary>I found a bug or want a feature.<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Please <a data-issues href="#">open an issue on GitHub</a>. Say which version you use and what happened.</p></div></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><a class="nav-logo" href="#top"><img src="assets/img/icon.png" width="48" height="48" alt="Paperlight"></a><p class="mut">A lightweight PDF reader for Windows and Android.</p></div>
+    <div><h4>Product</h4><a href="#features">Features</a><a href="#tour">Tour</a><a href="#compatibility">Compatibility</a><a href="#download">Download</a></div>
+    <div><h4>Help</h4><a href="#install">Install guide</a><a href="#faq">FAQ</a><a data-issues href="#">Report a problem</a></div>
+    <div><h4>Project</h4><a data-gh href="#">GitHub</a><a data-releases href="#">Releases</a><a data-dl="sums" href="#">Checksums</a></div>
+  </div>
+  <div class="wrap foot-base"><span>© <span id="year"></span> Paperlight</span><span>Built with Tauri, Rust, React and PDFium. Icons by Hairline.</span></div>
+</footer>
+
+<script src="assets/js/site.js" defer></script>
+<script type="module" src="assets/js/hero3d.js"></script>
+</body>
+</html>
