@@ -1,0 +1,63 @@
+name: Bug report
+description: Something is broken or behaves strangely
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make Paperlight better. A few details make a bug much easier to fix.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where does it happen?
+      options:
+        - Windows (.exe installer)
+        - Windows (.msi installer)
+        - Android
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Paperlight version
+      description: Shown on the Releases page, for example 0.3.5
+      placeholder: "0.3.5"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows or Android version
+      placeholder: "Windows 11 23H2 / Android 13 (Pixel 7)"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a PDF ...
+        2. Select some text ...
+        3. ...
+  - type: textarea
+    id: files
+    attributes:
+      label: Screenshots or a sample PDF
+      description: Drag images in here. Please do not upload private documents.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I installed the newest version and the problem is still there
+          required: false
+        - label: I searched the existing issues
+          required: true

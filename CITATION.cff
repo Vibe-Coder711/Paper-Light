@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Paperlight in your work, please cite it like this."
+title: "Paperlight"
+type: software
+authors:
+  - alias: "Vibe-Coder711"
+repository-code: "https://github.com/Vibe-Coder711/Paper-Light"
+url: "https://vibe-coder711.github.io/Paper-Light/"
+abstract: "A lightweight PDF reader for Windows and Android."
+keywords: [pdf, reader, tauri, rust, windows, android]

@@ -1,0 +1,18 @@
+# Groups the automatically generated release notes
+changelog:
+  exclude:
+    labels: [skip-changelog]
+    authors: [dependabot]
+  categories:
+    - title: "✨ New"
+      labels: [enhancement]
+    - title: "🐛 Fixed"
+      labels: [bug]
+    - title: "📱 Android"
+      labels: [android]
+    - title: "🪟 Windows"
+      labels: [windows]
+    - title: "📚 Documentation"
+      labels: [documentation]
+    - title: "Other changes"
+      labels: ["*"]
