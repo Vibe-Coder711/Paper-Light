@@ -3,3 +3,12 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 *.log
+
+# Never commit signing keys or secrets
+*.jks
+*.keystore
+*.p12
+*.pfx
+KEEP-PRIVATE-*.txt
+.env
+.env.*
