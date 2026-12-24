@@ -1,22 +1,36 @@
 version: 2
+# Quiet on purpose: one small batch of safe updates per month.
+# Big version jumps (Vite, TypeScript, React, SQLite ...) can break the build, so they are done by hand.
 updates:
   - package-ecosystem: npm
     directory: "/"
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+    labels: [dependencies, skip-changelog]
     groups:
-      tauri:
-        patterns: ["@tauri-apps/*"]
+      safe-updates:
+        update-types: [minor, patch]
     ignore:
-      # the npm and Rust sides of each Tauri plugin must stay on the same minor version,
-      # so these are updated together by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # each Tauri plugin must stay on the same minor version as its Rust crate, so update these by hand
       - dependency-name: "@tauri-apps/*"
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: cargo
     directory: "/src-tauri"
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+    labels: [dependencies, skip-changelog]
+    groups:
+      safe-updates:
+        update-types: [patch]
     ignore:
-      - dependency-name: "tauri*"
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule: { interval: monthly }
+    labels: [dependencies, skip-changelog]
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,2 +1,10 @@
-# Default reviewer for everything
-* @Vibe-Coder711
+# Anything that can change how the app is built, signed or published needs the owner.
+# (Turn on "Require review from Code Owners" in a ruleset to make this binding.)
+*                          @Vibe-Coder711
+/.github/                  @Vibe-Coder711
+/android/                  @Vibe-Coder711
+/src-tauri/capabilities/   @Vibe-Coder711
+/src-tauri/tauri.conf.json @Vibe-Coder711
+/package.json              @Vibe-Coder711
+/package-lock.json         @Vibe-Coder711
+/website/config.js         @Vibe-Coder711
