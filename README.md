@@ -63,6 +63,7 @@ Checksums: [`SHA256SUMS.txt`](https://github.com/Vibe-Coder711/Paper-Light/relea
 - [Why Paperlight](#-why-paperlight)
 - [Screenshots](#-screenshots)
 - [Features](#-features)
+- [AI assistant (optional)](#-ai-assistant-optional)
 - [Compatibility](#-compatibility)
 - [Install](#-install)
 - [Keyboard shortcuts](#-keyboard-shortcuts)
@@ -81,7 +82,7 @@ Checksums: [`SHA256SUMS.txt`](https://github.com/Vibe-Coder711/Paper-Light/relea
 - **Light and quick.** A native Rust engine draws pages with PDFium, the engine behind Chrome's PDF viewer.[^pdfium]
 - **Your library, found for you.** It scans your drives (Windows) or phone storage (Android) and keeps covers, progress and favorites.
 - **Marks stay in the file.** Highlights, underlines and notes are saved *inside* the PDF, so other readers show them too.
-- **No account. No cloud.** Everything works offline and your files never leave your device.
+- **No account to read. Offline by default.** Reading, searching and annotating never need the internet. Only the optional [AI assistant](#-ai-assistant-optional) does, and it sends something only when you ask.
 
 ## 🖼️ Screenshots
 
@@ -126,6 +127,8 @@ Checksums: [`SHA256SUMS.txt`](https://github.com/Vibe-Coder711/Paper-Light/relea
   <img src="docs/images/android-drawer.webp" width="230" alt="Android menu">
   &nbsp;
   <img src="docs/images/android-reader.webp" width="230" alt="Android reader">
+  &nbsp;
+  <img src="docs/images/android-ai.webp" width="230" alt="Android AI assistant">
 </p>
 </details>
 
@@ -141,6 +144,7 @@ Checksums: [`SHA256SUMS.txt`](https://github.com/Vibe-Coder711/Paper-Light/relea
 | 🔎 | **Search** | Find text in the open PDF and move between matches |
 | 🛟 | **Crash recovery** | Changes are journaled. After a crash, Paperlight offers to restore them |
 | 🎛️ | **Customizable** | Light and dark themes, zoom modes, distraction-free mode, remappable shortcuts |
+| 🤖 | **AI assistant** <sup>optional</sup> | Ask about the page, a selection or the whole PDF with your own free Gemini key: summaries, explanations, maths step by step |
 | 🔒 | **Protected PDFs and printing** | Opens password-protected files and prints from the reader |
 | 🗂️ | **Tabs and drag and drop** | Several PDFs open at once on Windows. Drop a file onto the window |
 
@@ -157,6 +161,57 @@ Checksums: [`SHA256SUMS.txt`](https://github.com/Vibe-Coder711/Paper-Light/relea
 
 </details>
 
+## 🤖 AI assistant (optional)
+
+Ask your PDF anything. Summarize a page, explain a paragraph or solve a maths problem step by step. It uses **Google Gemini** with **your own free key**, and it **only runs when you ask**.
+
+<p align="center">
+  <img src="docs/images/ai-math.webp" alt="The AI assistant solving a maths problem with formulas and a table" width="860">
+</p>
+
+- 🎯 **You choose what it sees:** the current **page**, your **selection**, or the **whole PDF**.
+- ➗ **Maths with proper formulas**, shown step by step. A calculator mode is available for extra accuracy.
+- 📊 **Tables, lists and code blocks** are drawn properly, with a copy button.
+- 🖼️ **Scanned pages work too.** With no selectable text, Paperlight sends a picture of the page.
+- ⚡ **Fast or Deep.** Fast answers quickly. Deep thinks longer and shows its thinking notes.
+- 🔁 **Pick your model** from the name at the top of the chat. Models named "Lite" answer faster.
+
+### Turn it on in one minute
+
+<p align="center">
+  <img src="docs/images/ai-setup.gif" alt="Setup video: open the Google page, create a key, paste it, start asking" width="640"><br>
+  <sub>The whole setup. <a href="https://vibe-coder711.github.io/Paper-Light/#ai">Watch the full-quality video on the website</a>.</sub>
+</p>
+
+1. Open a PDF and tap the **AI** button (top right).
+2. Press **Open the Google page**. Sign in, press **Create API key**, pick any project and **copy** the key. It is free.
+3. Come back and press **Paste my key**. Paperlight checks it and picks a fast model for you.
+4. Press **Start asking**, choose *Page*, *Selection* or *Whole PDF*, and ask.
+
+| Step 1: get a key | Step 2: paste it | Step 3: all set |
+| :-: | :-: | :-: |
+| <img src="docs/images/ai-setup-1.webp" width="240" alt="Setup step 1"> | <img src="docs/images/ai-setup-2.webp" width="240" alt="Setup step 2"> | <img src="docs/images/ai-setup-3.webp" width="240" alt="Setup step 3"> |
+
+> [!IMPORTANT]
+> **Privacy.** When you ask, the text (or a picture of the page) you chose is sent to Google. On the free plan Google may use it to improve its products, so **avoid private documents**. Your key is stored only on your device, and nothing is sent until you press send.
+
+> [!TIP]
+> Answers feel slow? Tap the **Fast / Deep** button and choose **Fast**, or pick a *Lite* model from the name at the top of the chat.
+
+<details>
+<summary><b>🧯 Troubleshooting the AI assistant</b></summary>
+
+| Problem | What to do |
+| :-- | :-- |
+| "Google did not accept this key" | Copy the whole key again. It usually starts with `AIza`. Make a new key if needed. |
+| "The free limit is used up" | Wait a while, or pick another model from the name at the top of the chat. Google sets the limits. |
+| "Not available in your country" | The free key depends on where you are. This is a Google rule that Paperlight cannot change. |
+| It takes very long | Use **Fast**, send **Page** or **Selection** instead of **Whole PDF**, or pick a *Lite* model. |
+| The Paste button does nothing | Press and hold in the box below it and choose **Paste**. Some systems block clipboard access. |
+| Remove my key | **Settings → AI assistant → Remove key.** |
+
+</details>
+
 ## 🧩 Compatibility
 
 | | Windows | Android |
@@ -166,6 +221,7 @@ Checksums: [`SHA256SUMS.txt`](https://github.com/Vibe-Coder711/Paper-Light/relea
 | **Package** | `.exe` (per user) · `.msi` (per machine) | `.apk` (installed directly) |
 | **Needs** | Microsoft WebView2 (the `.exe` installs it if missing) | "All files access" so it can find your PDFs |
 | **Updates** | Install the new version over the old one | Install the new `.apk` over the old one |
+| **Internet** | Only for the optional AI assistant | Only for the optional AI assistant |
 
 > [!NOTE]
 > Not available yet: macOS, Linux, iOS, 32-bit Windows, 32-bit-only Android phones. Opening a PDF from another Android app ("Open with") is not supported yet. Use the library instead.
@@ -257,6 +313,7 @@ flowchart LR
   ENG --> FILES[/"Your PDF files"/]
   SCAN --> FILES
   ENG -- "page images" --> UI
+  UI -. "only when you ask" .-> GEM["Google Gemini<br/>optional"]
 ```
 
 What happens when you highlight a line:
@@ -323,6 +380,7 @@ flowchart TD
 - [x] Star list per PDF
 - [x] Android app (Android 10+)
 - [x] Remappable shortcuts
+- [x] Optional AI assistant (bring your own free Gemini key)
 - [ ] "Open with" from other Android apps
 - [ ] Code-signed Windows installer (no SmartScreen warning)
 - [ ] macOS and Linux builds
@@ -331,12 +389,22 @@ flowchart TD
 
 <details>
 <summary><b>Does it need the internet?</b></summary>
-No. Reading, searching and annotating work fully offline.
+No. Reading, searching and annotating work fully offline. Only the optional AI assistant needs the internet.
 </details>
 
 <details>
 <summary><b>Where are my highlights saved?</b></summary>
 Inside the PDF file, as standard annotations. Other PDF readers show them too.
+</details>
+
+<details>
+<summary><b>How do I turn on the AI assistant?</b></summary>
+Tap the <b>AI</b> button in the reader and follow the three-step guide. See <a href="#-ai-assistant-optional">AI assistant</a>.
+</details>
+
+<details>
+<summary><b>Is the AI free? Is my PDF sent to Google?</b></summary>
+Paperlight does not charge for it. It uses your own free Google key, and Google sets the limits. Only the part you choose is sent, and only when you press send. On the free plan Google may use it to improve its products, so avoid private files.
 </details>
 
 <details>
@@ -366,7 +434,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and us
 
 ## 🙏 Credits
 
-Built with [Tauri](https://tauri.app), [Rust](https://www.rust-lang.org), [React](https://react.dev) and [PDFium](https://pdfium.googlesource.com/pdfium/)[^pdfium] (binaries by [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)). Icons by [Hairline Icons](https://github.com/Hairline-UI/hairline-icons) (MIT). The website follows the Lamborghini design notes from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md).
+Built with [Tauri](https://tauri.app), [Rust](https://www.rust-lang.org), [React](https://react.dev) and [PDFium](https://pdfium.googlesource.com/pdfium/)[^pdfium] (binaries by [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)). Icons by [Hairline Icons](https://github.com/Hairline-UI/hairline-icons) (MIT). The optional AI assistant uses the [Gemini API](https://ai.google.dev/) from Google, with [marked](https://github.com/markedjs/marked), [KaTeX](https://katex.org) and [DOMPurify](https://github.com/cure53/DOMPurify) to show answers safely. The website follows the Lamborghini design notes from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md).
 
 <p align="right"><a href="#top">⬆ back to top</a></p>
 

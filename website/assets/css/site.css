@@ -177,3 +177,12 @@ html,body{overflow-x:clip}
 [hidden]{display:none!important}
 
 @media(max-width:560px){.nav-dl{display:none}.nav-right{gap:0}}
+
+/* ---------- AI section ---------- */
+.ai-feats{margin-top:56px}
+.setup{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:start}
+.setup-video video{width:100%;display:block;border:1px solid var(--shadow);background:#000;aspect-ratio:16/10}.setup-video p{margin-top:12px;font-size:13px}
+.setup-steps .steps li{padding-top:18px;padding-bottom:18px}.setup-steps .btn{margin-top:24px}
+.shots3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:56px 0 8px;max-width:960px}.shots3 .shot img{width:100%}
+.phone-panel{display:grid;place-items:center;gap:16px;text-align:center}.phone-panel .phone{max-width:230px}
+@media(max-width:900px){.setup{grid-template-columns:1fr}}@media(max-width:620px){.shots3{gap:10px}}

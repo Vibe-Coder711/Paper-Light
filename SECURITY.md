@@ -21,3 +21,9 @@ Get-FileHash .\Paperlight-Windows-Setup.exe -Algorithm SHA256
 ```bash
 sha256sum Paperlight-Android.apk
 ```
+
+## How the project is protected
+
+- Release builds are signed with a key kept in **GitHub Secrets**, never in the repository.
+- Workflows are read-only by default and use actions pinned to exact commits.
+- `main`, release tags and branch creation are protected by rulesets. See [docs/PROTECT-THE-REPO.md](docs/PROTECT-THE-REPO.md).

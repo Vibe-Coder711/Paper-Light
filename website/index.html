@@ -38,6 +38,7 @@
   <button class="menu-close" id="menu-close"><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-x"/></svg><span>Close</span></button>
   <nav class="menu-links">
     <a href="#features">Features</a>
+    <a href="#ai">AI</a>
     <a href="#tour">Tour</a>
     <a href="#compatibility">Compatibility</a>
     <a href="#install">Install</a>
@@ -51,6 +52,7 @@
 <nav class="rail" id="rail" aria-label="Page sections">
   <a href="#top" data-s="top"><i></i><span>Top</span></a>
   <a href="#features" data-s="features"><i></i><span>Features</span></a>
+  <a href="#ai" data-s="ai"><i></i><span>AI</span></a>
   <a href="#tour" data-s="tour"><i></i><span>Tour</span></a>
   <a href="#compatibility" data-s="compatibility"><i></i><span>Compatibility</span></a>
   <a href="#install" data-s="install"><i></i><span>Install</span></a>
@@ -90,7 +92,7 @@
   <div class="stat"><b class="roll" data-to="2">2</b><span>Platforms</span></div>
   <div class="stat"><b class="roll" data-to="4">4</b><span>Reading modes</span></div>
   <div class="stat"><b class="roll" data-to="8">8</b><span>Markup tools</span></div>
-  <div class="stat"><b class="roll" data-to="0">0</b><span>Accounts needed</span></div>
+  <div class="stat"><b class="roll" data-to="0">0</b><span>Accounts to read</span></div>
 </section>
 
 <!-- ============ FEATURES ============ -->
@@ -107,7 +109,7 @@
       <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-search"/></svg></span><h3>Search inside</h3><p>Find any word in the open PDF and move between matches. Press <kbd>Ctrl</kbd> <kbd>F</kbd> on Windows.</p></article>
       <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-shield-check"/></svg></span><h3>Never lose work</h3><p>Changes are written to disk right away and journaled. After a crash, Paperlight offers to recover your annotations.</p></article>
       <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-sliders"/></svg></span><h3>Yours to tune</h3><p>Light and dark themes, fit width, fit page or actual size, distraction-free reading, and remappable keyboard shortcuts.</p></article>
-      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-lock"/></svg></span><h3>Print and protect</h3><p>Opens password-protected PDFs and prints straight from the reader. Your files stay on your device.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-lock"/></svg></span><h3>Print and protect</h3><p>Opens password-protected PDFs and prints straight from the reader. Your files stay on your device unless you choose to ask the AI about them.</p></article>
     </div>
     <div class="split">
       <div class="panel"><h3><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-monitor"/></svg>On Windows</h3>
@@ -128,8 +130,62 @@
   </div>
 </section>
 
+<!-- ============ AI ============ -->
+<section class="sec sec-alt" id="ai" data-section="ai">
+  <div class="wrap">
+    <p class="eyebrow">Optional · Powered by Google Gemini</p>
+    <h2>Ask your PDF<br>anything</h2>
+    <p class="lead">Summarize a page, explain a paragraph or solve a maths problem step by step. The AI assistant only runs when you ask, and you choose what it sees.</p>
+    <div class="shot"><img src="assets/img/ai-math.webp" width="1920" height="1200" alt="The AI assistant solving a maths problem with formulas and a results table" loading="lazy"><span class="hint">A worked answer with formulas and a table</span></div>
+
+    <div class="grid3 ai-feats">
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-layers"/></svg></span><h3>You choose what to send</h3><p>The page you are on, the text you selected, or the whole PDF. Smaller parts are faster.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-hash"/></svg></span><h3>Maths, step by step</h3><p>Formulas are drawn properly, with the steps shown so you can check the working. A built-in calculator mode is available.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-layout-dashboard"/></svg></span><h3>Tables, lists, code</h3><p>Answers come back as clean tables, bullet lists and code blocks with a copy button.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-scan-search"/></svg></span><h3>Works on scans too</h3><p>If a page has no selectable text, Paperlight sends a picture of the page instead.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-zap"/></svg></span><h3>Fast or Deep</h3><p>Fast thinks a little for quick answers. Deep thinks longer for hard questions and shows its thinking notes. Switch models any time.</p></article>
+      <article class="card"><span class="hex"><svg class="ic" width="26" height="26"><use href="assets/icons.svg#i-shield-check"/></svg></span><h3>Only when you ask</h3><p>Nothing is sent until you press send. There is a Stop button, and your key stays on your device.</p></article>
+    </div>
+
+    <h3 class="sub">Turn it on in one minute</h3>
+    <div class="setup">
+      <div class="setup-video">
+        <video controls preload="metadata" playsinline poster="assets/video/ai-setup-poster.jpg" aria-label="How to turn on the AI assistant">
+          <source src="assets/video/ai-setup.mp4" type="video/mp4">
+        </video>
+        <p class="mut">Video: the whole setup, start to finish (about 45 seconds).</p>
+      </div>
+      <div class="setup-steps">
+        <ol class="steps">
+          <li><b>Tap the AI button</b> at the top right of the reader. The first time, a short guide opens.</li>
+          <li><b>Press "Open the Google page".</b> Sign in, press <b>Create API key</b>, pick any project and copy the key. The key is free and is like a password that lets the app use Gemini for you.</li>
+          <li><b>Come back and press "Paste my key".</b> Paperlight checks it for you and picks a fast model.</li>
+          <li><b>Press "Start asking".</b> Choose Page, Selection or Whole PDF and ask your question.</li>
+        </ol>
+        <a class="btn btn-ghost" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><svg class="ic" width="18" height="18"><use href="assets/icons.svg#i-arrow-up-right"/></svg><span>Get a free key</span></a>
+      </div>
+    </div>
+    <div class="shots3">
+      <figure><div class="shot"><img src="assets/img/ai-setup-1.webp" width="800" height="1160" alt="Setup step 1: get your free key" loading="lazy"></div><figcaption><b>Step 1</b> Get your key</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/ai-setup-2.webp" width="800" height="1160" alt="Setup step 2: paste your key" loading="lazy"></div><figcaption><b>Step 2</b> Paste it</figcaption></figure>
+      <figure><div class="shot"><img src="assets/img/ai-setup-3.webp" width="800" height="1160" alt="Setup step 3: all set" loading="lazy"></div><figcaption><b>Step 3</b> All set</figcaption></figure>
+    </div>
+
+    <div class="split">
+      <div class="panel"><h3><svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-info"/></svg>Good to know</h3>
+        <ul class="ticks">
+          <li>The assistant needs an internet connection. Reading and marking up PDFs never does.</li>
+          <li>The free key comes from Google and has daily limits set by Google. Availability can depend on your country.</li>
+          <li>When you ask, the text (or a picture of the page) you chose is sent to Google. On the free plan Google may use it to improve its products, so avoid private files.</li>
+          <li>Slow answers? Switch to <b>Fast</b>, or pick a "Lite" model from the name at the top of the chat.</li>
+        </ul></div>
+      <div class="panel phone-panel"><div class="phone"><img src="assets/img/android-ai.webp" width="1170" height="2532" alt="The AI assistant on an Android phone" loading="lazy"></div><p class="mut">Works the same on Android.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ TOUR ============ -->
-<section class="sec sec-alt" id="tour" data-section="tour">
+<section class="sec" id="tour" data-section="tour">
   <div class="wrap">
     <p class="eyebrow">Take the tour</p>
     <h2>See it in action</h2>
@@ -177,6 +233,7 @@
           <div><dt>Needs</dt><dd>Microsoft WebView2 (the .exe installs it if missing)</dd></div>
           <div><dt>Disk space</dt><dd>Installer size: <span data-size="exe">shown in Download</span></dd></div>
           <div><dt>Files</dt><dd>Reads PDF. Annotations are saved into the PDF itself</dd></div>
+          <div><dt>Internet</dt><dd>Only for the optional AI assistant</dd></div>
         </dl>
       </div>
       <div class="panel big">
@@ -188,6 +245,7 @@
           <div><dt>Permission</dt><dd>File access, so it can find your PDFs</dd></div>
           <div><dt>Download size</dt><dd><span data-size="apk">Shown in Download</span></dd></div>
           <div><dt>Updates</dt><dd>Install the new .apk over the old one. Your data stays</dd></div>
+          <div><dt>Internet</dt><dd>Only for the optional AI assistant</dd></div>
         </dl>
       </div>
     </div>
@@ -310,11 +368,14 @@
     <p class="eyebrow">Questions</p>
     <h2>FAQ</h2>
     <div class="faq">
-      <details name="faq" open><summary>Does Paperlight need an internet connection?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>No. Reading, searching and annotating all work offline, and your files never leave your device.</p></div></details>
-      <details name="faq"><summary>Do I need an account?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>No. There is nothing to sign up for. Download, install, read.</p></div></details>
+      <details name="faq" open><summary>Does Paperlight need an internet connection?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>No. Reading, searching and annotating all work offline. Only the optional AI assistant needs the internet, and it sends something to Google only when you ask it a question.</p></div></details>
+      <details name="faq"><summary>Do I need an account?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>No account is needed to read or mark up PDFs. To use the optional AI assistant you need a free Google API key, and the app walks you through getting one.</p></div></details>
       <details name="faq"><summary>Where are my highlights and notes saved?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Inside the PDF file itself, as standard annotations. They show up in other PDF readers too. Star lists are built from the starred marks in each PDF, so they travel with the file.</p></div></details>
       <details name="faq"><summary>Why does Windows say "Windows protected your PC"?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>SmartScreen warns about apps that are new or not code-signed, and Paperlight is not signed yet. Click <b>More info</b>, then <b>Run anyway</b>. You can compare your download with the published SHA-256 checksum to be sure it is untouched.</p></div></details>
       <details name="faq"><summary>Why does Android warn me before installing?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>The app is installed from a file, not from Google Play. Allow your browser to install unknown apps, and if Play Protect asks, choose <b>Install anyway</b>.</p></div></details>
+      <details name="faq"><summary>How do I turn on the AI assistant?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Open a PDF and tap the <b>AI</b> button at the top right. A three-step guide opens the Google page where you create a free key, then checks the key for you after you paste it. See the <a href="#ai">AI section</a> for screenshots and a video.</p></div></details>
+      <details name="faq"><summary>Is the AI free?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Paperlight does not charge for it. It uses your own free Google key, and Google sets the daily limits and may change them. If you reach the limit, wait a while or pick another model in the chat.</p></div></details>
+      <details name="faq"><summary>Is my PDF sent to Google?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Only the part you choose (the page, your selection or the whole PDF) and only when you press send. On the free plan Google may use it to improve its products, so avoid private documents. Your key is stored on your device.</p></div></details>
       <details name="faq"><summary>How do I update?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>Download the new version and install it over the old one, on Windows and Android. Your library, settings and annotations stay.</p></div></details>
       <details name="faq"><summary>Will it work on my phone?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>If it runs Android 10 or newer and has a 64-bit ARM processor, yes. That covers nearly every phone released in the last several years.</p></div></details>
       <details name="faq"><summary>Why does it ask for "All files access" on Android?<svg class="ic" width="22" height="22"><use href="assets/icons.svg#i-plus"/></svg></summary><div><p>To find PDFs wherever they are on your phone and to save annotations back into them. It only reads PDF files it finds in your chosen locations.</p></div></details>
